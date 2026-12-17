@@ -9,10 +9,7 @@ import {
   playQuestClearSfx,
   spawnPixelConfetti,
 } from '@/lib/gameSfx';
-import {
-  formatPrettyDateKey,
-  shiftDateKey,
-} from '@/lib/roadmapStorage';
+import { formatPrettyDateKey, shiftDateKey } from '@/lib/roadmapStorage';
 import {
   DailyBlockMode,
   DailyScheduleItem,
@@ -24,13 +21,15 @@ import {
   ArrowUp,
   Calendar,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Moon,
   Plus,
   RotateCcw,
-  Sun,
   Trash2,
+  X,
   Zap,
 } from 'lucide-react';
 
@@ -46,30 +45,35 @@ interface Props {
 
 const MODE_META: Record<
   DailyBlockMode,
-  { label: string; badgeBg: string; badgeText: string }
+  { label: string; shortLabel: string; badgeBg: string; badgeText: string }
 > = {
   lecture: {
     label: '🎥 1-Teacher Lecture',
+    shortLabel: '🎥 Lecture',
     badgeBg: 'bg-[#132c30]',
     badgeText: 'text-[#ffcf56]',
   },
   'cold-practice': {
     label: '⚔️ Cold Practice (0% AI)',
+    shortLabel: '⚔️ Practice',
     badgeBg: 'bg-[#dff3e8]',
     badgeText: 'text-[#0b6b58]',
   },
   revision: {
     label: '📖 World-Expert Revision',
+    shortLabel: '📖 Revision',
     badgeBg: 'bg-[#efe3ff]',
     badgeText: 'text-[#5e2ca5]',
   },
   college: {
     label: '🎓 IITM Exam / Assignment',
+    shortLabel: '🎓 IITM',
     badgeBg: 'bg-[#e6f3ff]',
     badgeText: 'text-[#0f5499]',
   },
   english: {
     label: '🗣️ Spoken English Output',
+    shortLabel: '🗣️ English',
     badgeBg: 'bg-[#fff0c2]',
     badgeText: 'text-[#8f5b00]',
   },
@@ -84,6 +88,10 @@ export default function TodayScheduleScreen({
   onUpdateDayReflection,
   onOpenSkill,
 }: Props) {
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
+  const [showReflection, setShowReflection] = useState(false);
+
   const [title, setTitle] = useState('');
   const [timeSlot, setTimeSlot] = useState('07:00 – 10:00');
   const [hours, setHours] = useState<number>(2);
@@ -114,7 +122,6 @@ export default function TodayScheduleScreen({
   const isToday = selectedDateKey === todayKey;
   const isTomorrow = selectedDateKey === tomorrowKey;
 
-  // Order skills in dropdown: Active Sprint skills first, then rest filtered by search
   const selectableSkills = useMemo(() => {
     const q = skillSearch.trim().toLowerCase();
     const sprintSet = new Set(activeSprint.linkedSkillIds);
@@ -158,6 +165,7 @@ export default function TodayScheduleScreen({
     };
     onUpdateDayItems(selectedDateKey, [...items, nextItem]);
     setTitle('');
+    setShowAddModal(false);
   }
 
   function handleAutoFillFromSprint() {
@@ -194,7 +202,7 @@ export default function TodayScheduleScreen({
             timeSlot: '06:30 – 12:00',
             hours: 5.5,
             mode: 'cold-practice',
-            title: `Cold Python Exam Prep (0% AI Blank-File OPPE + Mistake Log Retests) — ${nextPythonSkill.title}`,
+            title: `Cold Python Exam Prep (0% AI) — ${nextPythonSkill.title}`,
             linkedSkillId: nextPythonSkill.id,
             done: false,
           },
@@ -213,8 +221,7 @@ export default function TodayScheduleScreen({
             timeSlot: '18:00 – 18:30',
             hours: 0.5,
             mode: 'english',
-            title:
-              '30m Active Spoken English (10m No-Subtitle Listening + Explain 1 Solved Problem Aloud)',
+            title: '30m Spoken English — Explain 1 Solved Problem Aloud',
             linkedSkillId: nextEnglishSkill?.id,
             done: false,
           },
@@ -223,7 +230,7 @@ export default function TodayScheduleScreen({
             timeSlot: '20:00 – 21:30',
             hours: 1.5,
             mode: 'revision',
-            title: `Revision & Docs Check: ${activeSprint.bestRevisionDoc.label}`,
+            title: `Revision: ${activeSprint.bestRevisionDoc.label}`,
             linkedSkillId: nextSprintTechSkill?.id,
             done: false,
           },
@@ -234,7 +241,7 @@ export default function TodayScheduleScreen({
             timeSlot: '07:00 – 11:00',
             hours: 4,
             mode: 'lecture',
-            title: `${activeSprint.shortName} Lecture Block — ${nextStep.title}`,
+            title: `${activeSprint.shortName} — ${nextStep.title}`,
             linkedSkillId: nextSprintTechSkill?.id,
             linkedSprintStepId: nextStep.id,
             done: false,
@@ -244,7 +251,7 @@ export default function TodayScheduleScreen({
             timeSlot: '13:00 – 17:00',
             hours: 4,
             mode: 'cold-practice',
-            title: `Cold Practice Arena (0% AI): ${activeSprint.bestPracticeArena.label}`,
+            title: `Cold Practice: ${activeSprint.bestPracticeArena.label}`,
             linkedSkillId: nextSprintTechSkill?.id,
             done: false,
           },
@@ -253,8 +260,7 @@ export default function TodayScheduleScreen({
             timeSlot: '18:00 – 18:30',
             hours: 0.5,
             mode: 'english',
-            title:
-              '30m Unscripted Spoken English — Explain Today’s Core Concept Aloud',
+            title: '30m Spoken English — Explain Today’s Topic Aloud',
             linkedSkillId: nextEnglishSkill?.id,
             done: false,
           },
@@ -263,7 +269,7 @@ export default function TodayScheduleScreen({
             timeSlot: '20:00 – 21:30',
             hours: 1.5,
             mode: 'revision',
-            title: `World-Expert Docs & PYQ Revision: ${activeSprint.bestRevisionDoc.label}`,
+            title: `Docs & PYQs: ${activeSprint.bestRevisionDoc.label}`,
             linkedSkillId: nextSprintTechSkill?.id,
             done: false,
           },
@@ -321,25 +327,20 @@ export default function TodayScheduleScreen({
   }
 
   return (
-    <div className="space-y-6">
-      {/* 1. Top Daily Quest & Date Switcher Banner */}
-      <div className="rpg-boss p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] tracking-wider text-[#ffcf56]">
-              <Sun className="h-3.5 w-3.5" />
-              DAILY LEARNING COMMAND BOARD • SCHEDULE WHAT YOU NEED TO LEARN TODAY
+    <div className="space-y-4">
+      {/* 1. Compact Daily Command Header */}
+      <div className="rpg-boss p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="font-pixel text-[9px] text-[#ffcf56]">
+              ☀️ {isToday ? 'TODAY’S PLAN' : isTomorrow ? 'TOMORROW’S PLAN' : 'DAILY PLAN'}
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white">
-              {isToday
-                ? `Today’s Study Schedule — ${formatPrettyDateKey(selectedDateKey)}`
-                : isTomorrow
-                ? `Tomorrow’s Study Schedule — ${formatPrettyDateKey(selectedDateKey)}`
-                : `Study Schedule — ${formatPrettyDateKey(selectedDateKey)}`}
+            <h1 className="text-base sm:text-xl font-extrabold text-white">
+              {formatPrettyDateKey(selectedDateKey)}
             </h1>
           </div>
 
-          {/* Date Controls (Single Clean Row on Mobile & Desktop) */}
+          {/* Single-Row Date Switcher */}
           <div className="flex w-full sm:w-auto items-center justify-between sm:justify-start gap-1.5">
             <button
               type="button"
@@ -347,11 +348,10 @@ export default function TodayScheduleScreen({
                 playClickSfx();
                 onSelectDateKey(shiftDateKey(selectedDateKey, -1));
               }}
-              className="inline-flex items-center justify-center gap-1 rounded-xl border-2 border-[#3d6b70] bg-[#0b1b1e] px-2.5 py-1.5 text-xs font-bold text-[#cde3df] hover:text-white"
+              className="rounded-xl border-2 border-[#3d6b70] bg-[#0b1b1e] px-2.5 py-1.5 text-xs font-bold text-[#cde3df]"
               aria-label="Previous Day"
             >
               <ChevronLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">Prev</span>
             </button>
 
             <button
@@ -363,7 +363,7 @@ export default function TodayScheduleScreen({
               className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 rounded-xl border-2 px-3 py-1.5 font-pixel text-[10px] font-bold ${
                 isToday
                   ? 'border-[#142e32] bg-[#ffcf56] text-[#142e32]'
-                  : 'border-[#3d6b70] bg-[#0b1b1e] text-[#cde3df] hover:text-white'
+                  : 'border-[#3d6b70] bg-[#0b1b1e] text-[#cde3df]'
               }`}
             >
               <Calendar className="h-3.5 w-3.5" />
@@ -379,7 +379,7 @@ export default function TodayScheduleScreen({
               className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 rounded-xl border-2 px-3 py-1.5 font-pixel text-[10px] font-bold ${
                 isTomorrow
                   ? 'border-[#142e32] bg-[#ffcf56] text-[#142e32]'
-                  : 'border-[#3d6b70] bg-[#0b1b1e] text-[#cde3df] hover:text-white'
+                  : 'border-[#3d6b70] bg-[#0b1b1e] text-[#cde3df]'
               }`}
             >
               TOMORROW
@@ -391,79 +391,75 @@ export default function TodayScheduleScreen({
                 playClickSfx();
                 onSelectDateKey(shiftDateKey(selectedDateKey, 1));
               }}
-              className="inline-flex items-center justify-center gap-1 rounded-xl border-2 border-[#3d6b70] bg-[#0b1b1e] px-2.5 py-1.5 text-xs font-bold text-[#cde3df] hover:text-white"
+              className="rounded-xl border-2 border-[#3d6b70] bg-[#0b1b1e] px-2.5 py-1.5 text-xs font-bold text-[#cde3df]"
               aria-label="Next Day"
             >
-              <span className="hidden sm:inline">Next</span>
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Daily Capacity & Progress Bar (Compact 2-col on mobile, 3-col on desktop) */}
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-          <div className="rounded-2xl border-2 border-[#142e32] bg-[#0b1b1e] p-3">
-            <div className="font-pixel text-[8px] sm:text-[9px] text-[#b8dad5]">
-              PLANNED (13H CAP)
-            </div>
+        {/* Compact Single Progress Bar */}
+        <div className="rounded-2xl border-2 border-[#142e32] bg-[#0b1b1e] px-3.5 py-2.5 space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-pixel text-[9px]">
+            <span className={totalHours > 13 ? 'text-[#ff8f6b]' : 'text-[#ffcf56]'}>
+              {completedHours.toFixed(1)} / {totalHours.toFixed(1)} HRS
+              {totalHours > 13 ? ' (OVER 13H CAP!)' : ''}
+            </span>
+            <span className="text-[#a6e22e]">
+              {doneCount}/{items.length} BLOCKS ({pct}%)
+            </span>
+          </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full border border-[#355c61] bg-[#142e32]">
             <div
-              className={`mt-1 font-pixel text-xs sm:text-base font-bold ${
-                totalHours > 13 ? 'text-[#ff8f6b]' : 'text-[#ffcf56]'
-              }`}
-            >
-              {totalHours.toFixed(1)}h{' '}
-              {totalHours > 13 ? '• OVER CAP' : '• OK'}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border-2 border-[#142e32] bg-[#0b1b1e] p-3">
-            <div className="font-pixel text-[8px] sm:text-[9px] text-[#b8dad5]">
-              COMPLETED
-            </div>
-            <div className="mt-1 font-pixel text-xs sm:text-base font-bold text-[#a6e22e]">
-              {completedHours.toFixed(1)} / {totalHours.toFixed(1)}h
-            </div>
-          </div>
-
-          <div className="col-span-2 sm:col-span-1 rounded-2xl border-2 border-[#142e32] bg-[#0b1b1e] p-3 space-y-1.5">
-            <div className="flex justify-between font-pixel text-[9px] text-[#b8dad5]">
-              <span>BLOCKS CLEARED</span>
-              <span>
-                {doneCount}/{items.length} ({pct}%)
-              </span>
-            </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full border border-[#355c61] bg-[#142e32]">
-              <div
-                className="h-full bg-[#a6e22e] transition-all duration-500"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
+              className="h-full bg-[#a6e22e] transition-all duration-500"
+              style={{ width: `${pct}%` }}
+            />
           </div>
         </div>
 
-        {/* Quick 1-Click Generators */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        {/* Primary Action Buttons: Click "+ Add Study Block" to Open Composer Modal */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              playClickSfx();
+              setShowAddModal(true);
+            }}
+            className="rpg-btn-gold inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
+          >
+            <Plus className="h-4 w-4" />
+            Schedule Study Block
+          </button>
+
           <button
             type="button"
             onClick={handleAutoFillFromSprint}
-            className="rpg-btn-gold inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#3d6b70] bg-[#0b1b1e] px-3 py-1.5 text-xs font-extrabold text-[#ffcf56] hover:bg-[#163136]"
           >
             <Zap className="h-3.5 w-3.5" />
-            Auto-Fill Day From Locked Sprint (#{activeSprint.orderNumber}{' '}
-            {activeSprint.shortName})
+            Auto-Fill From #{activeSprint.orderNumber} {activeSprint.shortName}
           </button>
 
           {yesterdayUnfinished.length > 0 && (
             <button
               type="button"
               onClick={handleCarryOverYesterday}
-              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#ffcf56] bg-[#0b1b1e] px-3 py-1.5 text-xs font-bold text-[#ffcf56] hover:bg-[#173338]"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#ffcf56] bg-[#0b1b1e] px-2.5 py-1.5 text-xs font-bold text-[#ffcf56]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Carry Over {yesterdayUnfinished.length} Unfinished From Yesterday
+              Carry Over ({yesterdayUnfinished.length})
             </button>
           )}
+        </div>
+      </div>
 
+      {/* 2. Scheduled Blocks List (Compact Click-to-Expand Rows — Right Above the Fold!) */}
+      <div className="rpg-card p-4 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="font-pixel text-[10px] text-[#0b6b58]">
+            📋 TAP ANY BLOCK FOR LINKS &amp; OPTIONS
+          </span>
           {items.length > 0 && (
             <button
               type="button"
@@ -471,379 +467,363 @@ export default function TodayScheduleScreen({
                 playClickSfx();
                 onUpdateDayItems(selectedDateKey, []);
               }}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#4a7479] px-3 py-1.5 text-xs font-bold text-[#cde3df] hover:bg-[#19373c]"
+              className="font-pixel text-[9px] text-[#9e2a2b] hover:underline"
             >
-              <Trash2 className="h-3.5 w-3.5" />
-              Clear Day
+              CLEAR ALL
             </button>
           )}
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* 2. Left Column: Add a Study Block Composer */}
-        <form
-          onSubmit={handleAddBlock}
-          className="rpg-card p-5 space-y-4 lg:col-span-5 self-start"
-        >
-          <div>
-            <div className="font-pixel text-[10px] text-[#0b6b58]">
-              ➕ ADD STUDY BLOCK FOR {isToday ? 'TODAY' : formatPrettyDateKey(selectedDateKey).toUpperCase()}
-            </div>
-            <h2 className="text-lg font-extrabold text-[#142e32]">
-              What Do You Need to Learn?
-            </h2>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block font-pixel text-[9px] text-[#355256]">
-              1. LINK A SKILL (OPTIONAL — AUTO-ATTACHES LECTURE / DOCS / PRACTICE LINKS!)
-            </label>
-            <input
-              type="text"
-              value={skillSearch}
-              onChange={(e) => setSkillSearch(e.target.value)}
-              placeholder="Filter skills (e.g. DBMS, Flask, T10, Python, English)..."
-              className="w-full rounded-xl border-2 border-[#c7d2c9] bg-[#faf7ef] px-3 py-1.5 text-xs font-medium text-[#142e32] focus:border-[#142e32] focus:outline-none"
-            />
-            <select
-              value={linkedSkillId}
-              onChange={(e) => {
-                const nextId = e.target.value;
-                setLinkedSkillId(nextId);
-                if (nextId && !title.trim()) {
-                  const sk = ALL_SKILLS.find((s) => s.id === nextId);
-                  if (sk) setTitle(`${sk.title}`);
-                }
-              }}
-              className="w-full rounded-xl border-2 border-[#142e32] bg-white px-3 py-2 text-xs font-bold text-[#142e32]"
-            >
-              <option value="">— Custom Topic (No Specific Skill Link) —</option>
-              {selectableSkills.map((sk) => {
-                const inActiveSprint = activeSprint.linkedSkillIds.includes(
-                  sk.id
-                );
-                return (
-                  <option key={sk.id} value={sk.id}>
-                    {inActiveSprint ? '⚡ ' : ''}
-                    {sk.id} • {sk.title} ({sk.subjectGroup})
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block font-pixel text-[9px] text-[#355256]">
-              2. EXACT GOAL / LECTURES / PROBLEMS TO FINISH TODAY
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. IITM DBMS Week 4 Joins + Solve 15 PGExercises cold"
-              className="w-full rounded-xl border-2 border-[#142e32] bg-[#faf7ef] px-3.5 py-2 text-xs font-semibold text-[#142e32] focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="space-y-1">
-              <label className="block font-pixel text-[9px] text-[#355256]">
-                3. TIME WINDOW
-              </label>
-              <input
-                type="text"
-                value={timeSlot}
-                onChange={(e) => setTimeSlot(e.target.value)}
-                placeholder="07:00 – 10:00"
-                className="w-full rounded-xl border-2 border-[#142e32] bg-white px-3 py-2 text-xs font-bold text-[#142e32]"
-              />
-              <div className="flex flex-wrap gap-1 pt-0.5">
-                {['06:30 – 10:00', '10:30 – 13:00', '14:00 – 17:00', '19:30 – 22:00'].map(
-                  (preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setTimeSlot(preset)}
-                      className="rounded border border-[#c7d2c9] bg-[#faf7ef] px-1.5 py-0.5 text-[10px] font-bold text-[#355256] hover:border-[#142e32]"
-                    >
-                      {preset}
-                    </button>
-                  )
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="block font-pixel text-[9px] text-[#355256]">
-                4. DURATION (HRS)
-              </label>
-              <select
-                value={String(hours)}
-                onChange={(e) => setHours(Number(e.target.value))}
-                className="w-full rounded-xl border-2 border-[#142e32] bg-white px-3 py-2 text-xs font-bold text-[#142e32]"
+        {items.length === 0 ? (
+          <div className="rounded-2xl border-2 border-dashed border-[#b8c6bc] bg-[#faf7ef] p-5 text-center space-y-3">
+            <p className="text-xs sm:text-sm font-extrabold text-[#142e32]">
+              No blocks scheduled for {formatPrettyDateKey(selectedDateKey)} yet.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  setShowAddModal(true);
+                }}
+                className="rpg-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
               >
-                <option value="0.5">0.5 hr (30 mins)</option>
-                <option value="1">1.0 hr</option>
-                <option value="1.5">1.5 hrs</option>
-                <option value="2">2.0 hrs</option>
-                <option value="2.5">2.5 hrs</option>
-                <option value="3">3.0 hrs</option>
-                <option value="4">4.0 hrs</option>
-                <option value="5">5.0 hrs</option>
-                <option value="5.5">5.5 hrs</option>
-              </select>
+                <Plus className="h-3.5 w-3.5" />
+                Add Custom Block
+              </button>
+              <button
+                type="button"
+                onClick={handleAutoFillFromSprint}
+                className="rpg-btn-gold inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
+              >
+                <Zap className="h-3.5 w-3.5" />
+                Load #{activeSprint.orderNumber} {activeSprint.shortName}
+              </button>
             </div>
           </div>
+        ) : (
+          <div className="space-y-2">
+            {items.map((item, idx) => {
+              const meta = MODE_META[item.mode] || MODE_META.lecture;
+              const sk = item.linkedSkillId
+                ? ALL_SKILLS.find((s) => s.id === item.linkedSkillId)
+                : undefined;
+              const isOpen = expandedItemId === item.id;
 
-          <div className="space-y-1.5">
-            <label className="block font-pixel text-[9px] text-[#355256]">
-              5. STUDY BLOCK TYPE
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {(Object.keys(MODE_META) as DailyBlockMode[]).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setMode(m)}
-                  className={`rounded-xl border-2 px-2.5 py-1 text-[11px] font-extrabold transition ${
-                    mode === m
-                      ? 'border-[#142e32] bg-[#ffcf56] text-[#142e32] shadow-[0_2px_0_#142e32]'
-                      : 'border-[#c7d2c9] bg-[#faf7ef] text-[#355256] hover:border-[#142e32]'
+              return (
+                <div
+                  key={item.id}
+                  className={`rounded-2xl border-2 transition ${
+                    item.done
+                      ? 'border-[#0b6b58] bg-[#ecf8f1]'
+                      : 'border-[#142e32] bg-[#fffdf8]'
                   }`}
                 >
-                  {MODE_META[m].label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            className="rpg-btn-primary w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs"
-          >
-            <Plus className="h-4 w-4" />
-            Add Block to {isToday ? 'Today’s' : 'Day’s'} Schedule
-          </button>
-        </form>
-
-        {/* 3. Right Column: Today's Scheduled Quest Timeline */}
-        <div className="space-y-4 lg:col-span-7">
-          <div className="rpg-card p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="font-pixel text-[10px] text-[#0b6b58]">
-                  📋 SCHEDULED STUDY BLOCKS ({doneCount}/{items.length} COMPLETED)
-                </div>
-                <h2 className="text-lg font-extrabold text-[#142e32]">
-                  {isToday ? 'Today’s' : formatPrettyDateKey(selectedDateKey)}{' '}
-                  Execution Queue
-                </h2>
-              </div>
-              <span className="rounded-xl border-2 border-[#142e32] bg-[#faf7ef] px-3 py-1 font-pixel text-[10px] font-bold text-[#142e32]">
-                {totalHours.toFixed(1)} HRS TOTAL
-              </span>
-            </div>
-
-            {items.length === 0 ? (
-              <div className="rounded-2xl border-2 border-dashed border-[#b8c6bc] bg-[#faf7ef] p-6 text-center space-y-3">
-                <p className="text-sm font-extrabold text-[#142e32]">
-                  Nothing scheduled for {formatPrettyDateKey(selectedDateKey)} yet.
-                </p>
-                <p className="text-xs font-medium text-[#4a666a]">
-                  Add your exact study blocks on the left, click{' '}
-                  <strong>Auto-Fill Day From Locked Sprint</strong> above, or tap{' '}
-                  <strong>☀️ + Today</strong> on any skill across the roadmap!
-                </p>
-                <button
-                  type="button"
-                  onClick={handleAutoFillFromSprint}
-                  className="rpg-btn-gold inline-flex items-center gap-1.5 px-4 py-2 text-xs"
-                >
-                  <Zap className="h-3.5 w-3.5" />
-                  Load 4-Block Schedule From #{activeSprint.orderNumber}{' '}
-                  {activeSprint.shortName}
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {items.map((item, idx) => {
-                  const meta = MODE_META[item.mode] || MODE_META.lecture;
-                  const sk = item.linkedSkillId
-                    ? ALL_SKILLS.find((s) => s.id === item.linkedSkillId)
-                    : undefined;
-
-                  return (
-                    <div
-                      key={item.id}
-                      className={`rounded-2xl border-2 p-4 space-y-2.5 transition ${
-                        item.done
-                          ? 'border-[#0b6b58] bg-[#ecf8f1]'
-                          : 'border-[#142e32] bg-[#fffdf8] shadow-[0_3px_0_#142e32]'
-                      }`}
+                  <div className="flex items-center justify-between gap-2.5 px-3.5 py-3">
+                    {/* Click Row -> Expands Resource Links & Controls */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClickSfx();
+                        setExpandedItemId(isOpen ? null : item.id);
+                      }}
+                      className="min-w-0 flex-1 text-left"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="space-y-1.5 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 rounded-md border border-[#142e32] bg-[#ffcf56] px-2 py-0.5 font-pixel text-[10px] font-bold text-[#142e32]">
-                              <Clock className="h-3 w-3" />
-                              {item.timeSlot} ({item.hours}h)
-                            </span>
-                            <span
-                              className={`rounded-md border border-[#142e32]/40 px-2 py-0.5 font-pixel text-[9px] font-bold ${meta.badgeBg} ${meta.badgeText}`}
-                            >
-                              {meta.label}
-                            </span>
-                            {sk && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  playClickSfx();
-                                  onOpenSkill(sk);
-                                }}
-                                className="rounded-md border border-[#142e32] bg-[#faf7ef] px-2 py-0.5 font-pixel text-[9px] font-bold text-[#142e32] hover:bg-[#ffcf56]"
-                              >
-                                {sk.id} • {sk.subjectGroup}
-                              </button>
-                            )}
-                          </div>
-
-                          <div
-                            className={`text-sm sm:text-base font-extrabold ${
-                              item.done
-                                ? 'line-through text-[#3f645c]'
-                                : 'text-[#142e32]'
-                            }`}
-                          >
-                            {item.title}
-                          </div>
-                        </div>
-
-                        {/* Reorder / Delete / Complete Controls */}
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleMove(idx, -1)}
-                            disabled={idx === 0}
-                            title="Move Up"
-                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#c7d2c9] bg-white text-[#355256] hover:border-[#142e32] disabled:opacity-30"
-                          >
-                            <ArrowUp className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleMove(idx, 1)}
-                            disabled={idx === items.length - 1}
-                            title="Move Down"
-                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#c7d2c9] bg-white text-[#355256] hover:border-[#142e32] disabled:opacity-30"
-                          >
-                            <ArrowDown className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(item.id)}
-                            title="Remove Block"
-                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#e3c2c2] bg-white text-[#9e2a2b] hover:bg-[#fff0f0]"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleToggleDone(item.id)}
-                            title={
-                              item.done
-                                ? 'Mark Unfinished'
-                                : 'Mark Study Block Complete!'
-                            }
-                            className={`ml-1 flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#142e32] transition ${
-                              item.done
-                                ? 'bg-[#a6e22e] shadow-[0_2px_0_#142e32]'
-                                : 'bg-[#faf7ef] hover:bg-[#e5e0d0]'
-                            }`}
-                          >
-                            <Check
-                              className="h-4 w-4 stroke-[3] text-[#142e32]"
-                              style={{ opacity: item.done ? 1 : 0.25 }}
-                            />
-                          </button>
-                        </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 rounded border border-[#142e32] bg-[#ffcf56] px-1.5 py-0.5 font-pixel text-[9px] font-bold text-[#142e32]">
+                          <Clock className="h-2.5 w-2.5" />
+                          {item.timeSlot} ({item.hours}h)
+                        </span>
+                        <span
+                          className={`rounded border border-[#142e32]/30 px-1.5 py-0.5 font-pixel text-[8px] font-bold ${meta.badgeBg} ${meta.badgeText}`}
+                        >
+                          {meta.shortLabel}
+                        </span>
                       </div>
 
-                      {/* Auto-Attached 3-Slot Resource Quick Links When Linked to a Skill */}
-                      {sk && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e0d0] pt-2 text-[11px] font-bold">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <a
-                              href={sk.lectureSource.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="rounded-md border border-[#142e32] bg-[#132c30] px-2 py-0.5 text-[#ffcf56] hover:bg-[#1f4248]"
-                            >
-                              🎥 Lecture ({sk.lectureSource.expertOrOrg}) ↗
-                            </a>
-                            <a
-                              href={sk.revisionResource.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="rounded-md border border-[#d4c4f7] bg-[#f6f1ff] px-2 py-0.5 text-[#5e2ca5]"
-                            >
-                              📖 Revision ↗
-                            </a>
-                            <a
-                              href={sk.practiceResource.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="rounded-md border border-[#b9dfd0] bg-[#ecf8f1] px-2 py-0.5 text-[#0b6b58]"
-                            >
-                              ⚔️ Practice ↗
-                            </a>
-                          </div>
+                      <div
+                        className={`mt-1 flex items-center gap-1 text-xs sm:text-sm font-extrabold ${
+                          item.done
+                            ? 'line-through text-[#3f645c]'
+                            : 'text-[#142e32]'
+                        }`}
+                      >
+                        <span className="line-clamp-2">{item.title}</span>
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 shrink-0 text-[#567175] transition-transform ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </div>
+                    </button>
 
+                    {/* Direct Complete Check */}
+                    <button
+                      type="button"
+                      onClick={() => handleToggleDone(item.id)}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#142e32] transition ${
+                        item.done
+                          ? 'bg-[#a6e22e] shadow-[0_2px_0_#142e32]'
+                          : 'bg-[#faf7ef]'
+                      }`}
+                    >
+                      <Check
+                        className="h-4 w-4 stroke-[3] text-[#142e32]"
+                        style={{ opacity: item.done ? 1 : 0.25 }}
+                      />
+                    </button>
+                  </div>
+
+                  {/* Expanded Tray: 3-Slot Links + Reorder/Delete */}
+                  {isOpen && (
+                    <div className="border-t border-[#e5e0d0] bg-[#faf7ef] px-3.5 py-2.5 space-y-2 rounded-b-2xl">
+                      {sk && (
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                          <a
+                            href={sk.lectureSource.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded-lg border border-[#142e32] bg-[#132c30] px-2.5 py-1 text-[#ffcf56]"
+                          >
+                            🎥 Lecture ({sk.lectureSource.expertOrOrg}) ↗
+                          </a>
+                          <a
+                            href={sk.revisionResource.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded-lg border border-[#d4c4f7] bg-[#f6f1ff] px-2.5 py-1 text-[#5e2ca5]"
+                          >
+                            📖 Revision ↗
+                          </a>
+                          <a
+                            href={sk.practiceResource.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded-lg border border-[#b9dfd0] bg-[#ecf8f1] px-2.5 py-1 text-[#0b6b58]"
+                          >
+                            ⚔️ Practice ↗
+                          </a>
                           <button
                             type="button"
                             onClick={() => {
                               playClickSfx();
                               onOpenSkill(sk);
                             }}
-                            className="font-pixel text-[9px] text-[#567175] hover:text-[#142e32]"
+                            className="rounded-lg border border-[#142e32] bg-white px-2.5 py-1 text-[#142e32]"
                           >
-                            OPEN SKILL CARD →
+                            Full Card →
                           </button>
                         </div>
                       )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
 
-          {/* End-of-Day Reflection / Mistake Log Note */}
-          <div className="rpg-card p-5 space-y-2">
-            <div className="flex items-center justify-between">
-              <label
-                htmlFor="daily-reflection"
-                className="font-pixel text-[10px] text-[#0b6b58]"
-              >
-                🌙 END-OF-DAY ACCOUNTABILITY NOTE ({formatPrettyDateKey(selectedDateKey)})
-              </label>
-              <span className="font-pixel text-[9px] text-[#567175]">
-                AUTO-SAVED
-              </span>
-            </div>
+                      <div className="flex items-center justify-between pt-0.5">
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleMove(idx, -1)}
+                            disabled={idx === 0}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#c7d2c9] bg-white px-2 py-1 text-[11px] font-bold text-[#355256] disabled:opacity-30"
+                          >
+                            <ArrowUp className="h-3 w-3" /> Up
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMove(idx, 1)}
+                            disabled={idx === items.length - 1}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#c7d2c9] bg-white px-2 py-1 text-[11px] font-bold text-[#355256] disabled:opacity-30"
+                          >
+                            <ArrowDown className="h-3 w-3" /> Down
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(item.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#e3c2c2] bg-white px-2.5 py-1 text-[11px] font-bold text-[#9e2a2b]"
+                        >
+                          <Trash2 className="h-3 w-3" /> Remove
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* 3. Click-to-Open End-of-Day Reflection Accordion */}
+      <div className="rpg-card overflow-hidden">
+        <button
+          type="button"
+          onClick={() => {
+            playClickSfx();
+            setShowReflection((v) => !v);
+          }}
+          className="w-full px-4 py-3 flex items-center justify-between text-left"
+        >
+          <span className="inline-flex items-center gap-2 font-pixel text-[10px] text-[#0b6b58]">
+            <Moon className="h-3.5 w-3.5" />
+            END-OF-DAY ACCOUNTABILITY NOTE {reflection ? '• SAVED ★' : ''}
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 text-[#142e32] transition-transform ${
+              showReflection ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {showReflection && (
+          <div className="border-t border-[#e5e0d0] p-4 bg-[#faf7ef]">
             <textarea
-              id="daily-reflection"
-              rows={2}
+              rows={3}
               value={reflection}
               onChange={(e) =>
                 onUpdateDayReflection(selectedDateKey, e.target.value)
               }
               placeholder="What did I solve cold without AI today? What mistake needs a Day-2 retest, and what is #1 tomorrow morning?"
-              className="w-full rounded-xl border-2 border-[#c7d2c9] bg-[#faf7ef] px-3.5 py-2 text-xs font-medium text-[#142e32] focus:border-[#142e32] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border-2 border-[#c7d2c9] bg-white px-3.5 py-2 text-xs font-medium text-[#142e32] focus:border-[#142e32] focus:outline-none"
             />
           </div>
-        </div>
+        )}
       </div>
+
+      {/* 4. Click-to-Open "Schedule Study Block" Popup Modal */}
+      {showAddModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c1d20]/70 p-4 backdrop-blur-xs"
+          onClick={() => setShowAddModal(false)}
+        >
+          <form
+            onSubmit={handleAddBlock}
+            onClick={(e) => e.stopPropagation()}
+            className="rpg-card max-h-[88vh] w-full max-w-lg overflow-y-auto p-5 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="font-pixel text-[9px] text-[#0b6b58]">
+                  ➕ SCHEDULE BLOCK • {formatPrettyDateKey(selectedDateKey).toUpperCase()}
+                </div>
+                <h2 className="text-lg font-extrabold text-[#142e32]">
+                  What Do You Need to Learn?
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#142e32] bg-[#faf7ef]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block font-pixel text-[9px] text-[#355256]">
+                1. LINK A SKILL (OPTIONAL — ATTACHES LECTURE / DOCS / PRACTICE)
+              </label>
+              <input
+                type="text"
+                value={skillSearch}
+                onChange={(e) => setSkillSearch(e.target.value)}
+                placeholder="Filter skills (DBMS, Flask, T10, Python, English)..."
+                className="w-full rounded-xl border-2 border-[#c7d2c9] bg-[#faf7ef] px-3 py-1.5 text-xs font-medium text-[#142e32]"
+              />
+              <select
+                value={linkedSkillId}
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  setLinkedSkillId(nextId);
+                  if (nextId && !title.trim()) {
+                    const sk = ALL_SKILLS.find((s) => s.id === nextId);
+                    if (sk) setTitle(sk.title);
+                  }
+                }}
+                className="w-full rounded-xl border-2 border-[#142e32] bg-white px-3 py-2 text-xs font-bold text-[#142e32]"
+              >
+                <option value="">— Custom Topic (No Skill Link) —</option>
+                {selectableSkills.map((sk) => (
+                  <option key={sk.id} value={sk.id}>
+                    {activeSprint.linkedSkillIds.includes(sk.id) ? '⚡ ' : ''}
+                    {sk.id} • {sk.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="block font-pixel text-[9px] text-[#355256]">
+                2. EXACT GOAL / LECTURES / PROBLEMS
+              </label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. IITM DBMS Week 4 Joins + 15 PGExercises cold"
+                className="w-full rounded-xl border-2 border-[#142e32] bg-[#faf7ef] px-3.5 py-2 text-xs font-semibold text-[#142e32]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-1">
+                <label className="block font-pixel text-[9px] text-[#355256]">
+                  3. TIME WINDOW
+                </label>
+                <input
+                  type="text"
+                  value={timeSlot}
+                  onChange={(e) => setTimeSlot(e.target.value)}
+                  className="w-full rounded-xl border-2 border-[#142e32] bg-white px-3 py-2 text-xs font-bold text-[#142e32]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block font-pixel text-[9px] text-[#355256]">
+                  4. DURATION
+                </label>
+                <select
+                  value={String(hours)}
+                  onChange={(e) => setHours(Number(e.target.value))}
+                  className="w-full rounded-xl border-2 border-[#142e32] bg-white px-3 py-2 text-xs font-bold text-[#142e32]"
+                >
+                  <option value="0.5">0.5 hr</option>
+                  <option value="1">1.0 hr</option>
+                  <option value="1.5">1.5 hrs</option>
+                  <option value="2">2.0 hrs</option>
+                  <option value="3">3.0 hrs</option>
+                  <option value="4">4.0 hrs</option>
+                  <option value="5.5">5.5 hrs</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(Object.keys(MODE_META) as DailyBlockMode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMode(m)}
+                  className={`rounded-xl border-2 px-2.5 py-1 text-[11px] font-extrabold ${
+                    mode === m
+                      ? 'border-[#142e32] bg-[#ffcf56] text-[#142e32]'
+                      : 'border-[#c7d2c9] bg-[#faf7ef] text-[#355256]'
+                  }`}
+                >
+                  {MODE_META[m].shortLabel}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="submit"
+              className="rpg-btn-primary w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs"
+            >
+              <Plus className="h-4 w-4" />
+              Save to Schedule
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

@@ -17,10 +17,12 @@ import { RoadmapSaveState, RoadmapSkill, SkillStatus } from '@/types/roadmap';
 import {
   Award,
   Check,
+  ChevronDown,
+  ChevronRight,
   Compass,
-  ExternalLink,
   Flame,
   GraduationCap,
+  Map as MapIcon,
   Sun,
   Trophy,
   Zap,
@@ -53,7 +55,9 @@ export default function ExpeditionMapScreen({
   onJumpToToday,
   onAddSkillToToday,
 }: Props) {
-  const [trackView, setTrackView] = useState<'both' | 'technical' | 'soft'>('both');
+  const [trackTab, setTrackTab] = useState<'technical' | 'soft'>('technical');
+  const [showMobileMap, setShowMobileMap] = useState(false);
+  const [showCampBrief, setShowCampBrief] = useState(false);
 
   const camp = CAMPS[selectedCampId] || CAMPS[0];
   const campTech = TECHNICAL_SKILLS.filter((s) => s.campId === camp.id);
@@ -77,86 +81,82 @@ export default function ExpeditionMapScreen({
 
   const milestoneClaimed = Boolean(state.campMilestones[camp.id]);
   const milestoneReady = totalDone >= Math.max(1, allCampSkills.length - 2);
+
   const activeSprint =
     COURSE_SPRINT_PACKS.find((p) => p.id === state.activeSprintId) ||
     COURSE_SPRINT_PACKS[0];
-  const activeSprintStepsDone = activeSprint.steps.filter((s) =>
-    Boolean(state.sprintStepDone[s.id])
-  ).length;
   const todayItems = todayKey ? state.dailySchedules[todayKey] || [] : [];
   const todayDone = todayItems.filter((it) => it.done).length;
 
-  function renderSkillRow(skill: RoadmapSkill) {
+  const visibleSkills = trackTab === 'technical' ? campTech : campSoft;
+
+  function renderCompactSkillRow(skill: RoadmapSkill) {
     const st = state.skillStatus[skill.id] || 'todo';
-    const note = state.skillNotes[skill.id];
+    const hasNote = Boolean(state.skillNotes[skill.id]);
 
     return (
       <div
         key={skill.id}
-        className={`rounded-2xl border-2 p-4 transition hover:-translate-y-0.5 ${
+        className={`rounded-2xl border-2 px-3.5 py-3 flex items-center justify-between gap-2.5 transition ${
           st === 'done'
             ? 'border-[#0b6b58] bg-[#ecf8f1]'
             : st === 'studying'
-            ? 'border-[#142e32] bg-[#fff9e6] shadow-[0_3px_0_#142e32]'
+            ? 'border-[#142e32] bg-[#fff9e6] shadow-[0_2px_0_#142e32]'
             : 'border-[#c7d2c9] bg-white hover:border-[#142e32]'
         }`}
       >
-        <div className="flex items-start justify-between gap-3">
+        {/* Tap Row -> Opens Full Skill Detail Modal */}
+        <button
+          type="button"
+          onClick={() => {
+            playClickSfx();
+            onOpenSkill(skill);
+          }}
+          className="min-w-0 flex-1 text-left"
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={`rounded border border-[#142e32] px-1.5 py-0.5 font-pixel text-[9px] font-bold ${
+                skill.track === 'technical'
+                  ? 'bg-[#dff3e8] text-[#0b6b58]'
+                  : 'bg-[#fff0c2] text-[#8f5b00]'
+              }`}
+            >
+              {skill.id}
+            </span>
+            <span className="truncate font-pixel text-[8px] sm:text-[9px] text-[#567175]">
+              {skill.subjectGroup} • {skill.lectureSource.expertOrOrg}
+            </span>
+            {st === 'studying' && (
+              <span className="rounded bg-[#ffcf56] px-1.5 py-0.5 font-pixel text-[8px] font-bold text-[#142e32]">
+                ACTIVE
+              </span>
+            )}
+            {hasNote && (
+              <span className="font-pixel text-[8px] text-[#0b6b58]">📌</span>
+            )}
+          </div>
+
+          <div className="mt-1 flex items-center gap-1 text-xs sm:text-sm font-extrabold text-[#142e32]">
+            <span className="line-clamp-2">{skill.title}</span>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#567175]" />
+          </div>
+        </button>
+
+        {/* Quick Actions: +Today & Mastered Check */}
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={() => {
               playClickSfx();
-              onOpenSkill(skill);
+              onAddSkillToToday(skill);
             }}
-            className="flex-1 text-left space-y-1.5"
+            title="Schedule for Today"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#142e32] bg-[#fff3c4] text-[#142e32] hover:bg-[#ffcf56]"
           >
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span
-                className={`rounded-md border border-[#142e32] px-2 py-0.5 font-pixel text-[10px] font-bold ${
-                  skill.track === 'technical'
-                    ? 'bg-[#dff3e8] text-[#0b6b58]'
-                    : 'bg-[#fff0c2] text-[#8f5b00]'
-                }`}
-              >
-                {skill.id}
-              </span>
-              <span className="rounded-md border border-[#142e32]/30 bg-[#f4efe2] px-2 py-0.5 font-pixel text-[9px] font-bold text-[#142e32]">
-                📚 {skill.subjectGroup}
-              </span>
-              <span className="rounded-md border border-[#d6ddd7] bg-[#faf7ef] px-2 py-0.5 font-pixel text-[9px] text-[#567175]">
-                {skill.futureTag}
-              </span>
-              {st === 'studying' && (
-                <span className="rounded-md bg-[#ffcf56] px-2 py-0.5 font-pixel text-[9px] font-bold text-[#142e32]">
-                  STUDYING
-                </span>
-              )}
-            </div>
-
-            <div className="text-sm sm:text-base font-extrabold text-[#142e32]">
-              {skill.title}
-            </div>
-            <p className="text-xs font-medium leading-relaxed text-[#425f63]">
-              {skill.whatToMaster}
-            </p>
-
-            {/* UDS 3.0 & IITM BS Quick Match Tags */}
-            <div className="flex flex-col gap-1 pt-1 text-[11px]">
-              <div className="text-[#9e5200] font-semibold">
-                🔥 <strong>UDS 3.0:</strong> {skill.udsMatch}
-              </div>
-              <div className="text-[#0f5499] font-semibold">
-                🎓 <strong>IITM BS:</strong> {skill.iitmMatch}
-              </div>
-              {note && (
-                <div className="rounded-lg bg-[#f3efe4] px-2.5 py-1 text-[11px] font-medium text-[#142e32]">
-                  📌 Checkpoint: {note}
-                </div>
-              )}
-            </div>
+            <Sun className="h-3.5 w-3.5" />
           </button>
 
-          {/* Direct Complete Check */}
           <button
             type="button"
             onClick={() => {
@@ -166,10 +166,10 @@ export default function ExpeditionMapScreen({
               onQuickToggleDone(skill.id, next);
             }}
             title={st === 'done' ? 'Undo Mastered' : 'Mark Mastered (+25 XP)'}
-            className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#142e32] transition ${
+            className={`flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#142e32] transition ${
               st === 'done'
                 ? 'bg-[#a6e22e] text-[#142e32] shadow-[0_2px_0_#142e32]'
-                : 'bg-[#faf7ef] text-transparent hover:bg-[#e5e0d0]'
+                : 'bg-[#faf7ef] hover:bg-[#e5e0d0]'
             }`}
           >
             <Check
@@ -178,242 +178,57 @@ export default function ExpeditionMapScreen({
             />
           </button>
         </div>
-
-        {/* Bottom 3-Slot Resource Bar: 1 Locked Lecture + Revision + Practice */}
-        <div className="mt-3 space-y-2 border-t border-[#e5e0d0] pt-2.5">
-          <a
-            href={skill.lectureSource.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => {
-              playClickSfx();
-              if (st === 'todo') onQuickToggleDone(skill.id, 'studying');
-            }}
-            className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0b6b58] hover:underline"
-          >
-            <span>
-              🎥 1 Lecture ({skill.lectureSource.expertOrOrg}): {skill.lectureSource.label}
-            </span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-          </a>
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-              <a
-                href={skill.revisionResource.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => playClickSfx()}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#d4c4f7] bg-[#f6f1ff] px-2 py-0.5 text-[#5e2ca5] hover:bg-[#ece2ff]"
-                title={skill.revisionResource.label}
-              >
-                📖 Revision ({skill.revisionResource.expertOrOrg}) ↗
-              </a>
-              <a
-                href={skill.practiceResource.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => playClickSfx()}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#b9dfd0] bg-[#ecf8f1] px-2 py-0.5 text-[#0b6b58] hover:bg-[#dcf2e6]"
-                title={skill.practiceResource.label}
-              >
-                ⚔️ Practice ({skill.practiceResource.expertOrOrg}) ↗
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  playClickSfx();
-                  onAddSkillToToday(skill);
-                }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#142e32] bg-[#fff3c4] px-2 py-0.5 text-[#142e32] hover:bg-[#ffcf56]"
-                title="Add to Today's Study Schedule"
-              >
-                ☀️ + Today
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                playClickSfx();
-                onOpenSkill(skill);
-              }}
-              className="font-pixel text-[10px] text-[#567175] hover:text-[#142e32]"
-            >
-              DETAILS &amp; NOTES →
-            </button>
-          </div>
-        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* 0. Active 1-by-1 Solo Sprint Quick-Jump Strip */}
-      <div className="rpg-card border-2 border-[#142e32] bg-[#fff9e6] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1 rounded-lg border-2 border-[#142e32] bg-[#ffcf56] px-2.5 py-1 font-pixel text-[10px] font-bold text-[#142e32]">
-            <Zap className="h-3.5 w-3.5" />
-            1-BY-1 SOLO SPRINT LOCK
-          </span>
-          <div className="text-xs sm:text-sm font-extrabold text-[#142e32]">
-            #{activeSprint.orderNumber} {activeSprint.shortName}{' '}
-            <span className="font-semibold text-[#567175]">
-              ({activeSprint.targetWindow} • {activeSprintStepsDone}/{activeSprint.steps.length} steps cleared)
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              playClickSfx();
-              onJumpToToday();
-            }}
-            className="rpg-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
-          >
-            <Sun className="h-3.5 w-3.5" />
-            Today’s Plan ({todayDone}/{todayItems.length}) →
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              playClickSfx();
-              onJumpToSprintMode();
-            }}
-            className="rpg-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
-          >
-            <Zap className="h-3.5 w-3.5" />
-            1-by-1 Sprint Mode →
-          </button>
-        </div>
-      </div>
-
-      {/* 1. Interactive Pixel World Map + Illustrated Camp Dossier */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <PixelWorldMap
-            selectedCampId={camp.id}
-            activeCampId={state.activeCampId}
-            completedCampIds={completedCampIds}
-            onSelectCamp={onSelectCamp}
-          />
-        </div>
-
-        <div className="rpg-card overflow-hidden flex flex-col justify-between lg:col-span-5">
-          <div>
-            {/* 16-Bit Pixel Art Biome Banner */}
-            <div
-              className="relative h-36 w-full bg-cover bg-center border-b-[2.5px] border-[#142e32] pixel-art"
-              style={{ backgroundImage: `url(${camp.biomeArt})` }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-[#142e32]/90 via-[#142e32]/30 to-transparent" />
-              <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
-                <div>
-                  <div className="font-pixel text-[10px] text-[#ffcf56]">
-                    LEVEL {camp.number} / 10 • {camp.dates.toUpperCase()}
-                  </div>
-                  <h1 className="text-2xl font-extrabold text-white">{camp.name}</h1>
-                </div>
-                <span className="rounded-lg border-2 border-[#142e32] bg-[#fffdf8] px-2.5 py-1 font-pixel text-[10px] font-bold text-[#142e32]">
-                  {totalDone}/{allCampSkills.length}
-                </span>
-              </div>
+    <div className="space-y-4">
+      {/* 1. Compact Quick-Jump Strip: Today + Locked 1-by-1 Sprint */}
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            playClickSfx();
+            onJumpToToday();
+          }}
+          className="rpg-card px-3 py-2.5 text-left flex items-center justify-between gap-2 bg-[#fff9e6] hover:bg-[#fff3c4]"
+        >
+          <div className="min-w-0">
+            <div className="font-pixel text-[8px] sm:text-[9px] text-[#8f5b00]">
+              ☀️ TODAY’S PLAN
             </div>
-
-            <div className="p-5 space-y-3">
-              <div className="text-sm font-extrabold text-[#142e32]">{camp.subtitle}</div>
-
-              {/* 3-Way Ecosystem Alignment Box */}
-              <div className="space-y-2 rounded-xl border-2 border-[#c7d2c9] bg-[#faf7ef] p-3 text-xs">
-                <div className="flex items-start gap-2 font-semibold text-[#9e5200]">
-                  <Flame className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>
-                    <strong>UDS 3.0 Match:</strong> {camp.udsBatchFocus}
-                  </span>
-                </div>
-                <div className="flex items-start gap-2 font-semibold text-[#0f5499]">
-                  <GraduationCap className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>
-                    <strong>College Match:</strong> {camp.iitmTermFocus}
-                  </span>
-                </div>
-              </div>
-
-              {/* Progress Bar */}
-              <div>
-                <div className="flex justify-between text-[11px] font-bold text-[#355256]">
-                  <span>Technical: {techDone}/{campTech.length}</span>
-                  <span>Soft Skills: {softDone}/{campSoft.length}</span>
-                </div>
-                <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full border-2 border-[#142e32] bg-[#e5e0d0]">
-                  <div
-                    className="h-full bg-[#0b6b58] transition-all duration-500"
-                    style={{
-                      width: `${
-                        allCampSkills.length ? (totalDone / allCampSkills.length) * 100 : 0
-                      }%`,
-                    }}
-                  />
-                </div>
-              </div>
+            <div className="truncate text-xs font-extrabold text-[#142e32]">
+              {todayItems.length > 0
+                ? `${todayDone}/${todayItems.length} Blocks Done`
+                : 'Tap to Schedule Today'}
             </div>
           </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#142e32]" />
+        </button>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#e5e0d0] bg-[#faf7ef] px-5 py-3">
-            {state.activeCampId === camp.id ? (
-              <span className="font-pixel text-[11px] text-[#0b6b58]">
-                ⛺ HIKER AT THIS CAMP
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  playTravelSfx();
-                  onSetActiveHikerCamp(camp.id);
-                }}
-                className="rpg-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
-              >
-                <Compass className="h-3.5 w-3.5" />
-                Move Hiker to Level {camp.number}
-              </button>
-            )}
-
-            <button
-              type="button"
-              disabled={!milestoneReady || milestoneClaimed}
-              onClick={() => {
-                onClaimMilestone(camp.id);
-                playBossVictorySfx();
-                spawnPixelConfetti();
-              }}
-              className={
-                milestoneClaimed
-                  ? 'inline-flex items-center gap-1 rounded-xl border-2 border-[#142e32] bg-[#a6e22e] px-3 py-1.5 font-pixel text-[10px] font-bold text-[#142e32]'
-                  : 'rpg-btn-gold inline-flex items-center gap-1 px-3 py-1.5 text-xs'
-              }
-            >
-              {milestoneClaimed ? (
-                <>
-                  <Award className="h-3.5 w-3.5" />
-                  {camp.milestoneBadge} ★
-                </>
-              ) : (
-                <>
-                  <Trophy className="h-3.5 w-3.5" />
-                  Claim Badge (+100 XP)
-                </>
-              )}
-            </button>
+        <button
+          type="button"
+          onClick={() => {
+            playClickSfx();
+            onJumpToSprintMode();
+          }}
+          className="rpg-card px-3 py-2.5 text-left flex items-center justify-between gap-2 bg-[#ecf8f1] hover:bg-[#dff3e8]"
+        >
+          <div className="min-w-0">
+            <div className="font-pixel text-[8px] sm:text-[9px] text-[#0b6b58]">
+              ⚡ SOLO SPRINT LOCK
+            </div>
+            <div className="truncate text-xs font-extrabold text-[#142e32]">
+              #{activeSprint.orderNumber} {activeSprint.shortName}
+            </div>
           </div>
-        </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#142e32]" />
+        </button>
       </div>
 
-      {/* 2. 10-Camp Expedition Timeline Strip (Dec 2026 -> Sep 2029) */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 lg:grid-cols-10">
+      {/* 2. Horizontal Swipeable 10-Camp Level Strip (Zero 5-Row Vertical Stack!) */}
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
         {CAMPS.map((c) => {
           const tSkills = TECHNICAL_SKILLS.filter((s) => s.campId === c.id);
           const sSkills = SOFT_SKILLS.filter((s) => s.campId === c.id);
@@ -431,19 +246,19 @@ export default function ExpeditionMapScreen({
                 playClickSfx();
                 onSelectCamp(c.id);
               }}
-              className={`rounded-2xl border-2 p-2.5 text-left transition ${
+              className={`shrink-0 w-36 sm:w-40 rounded-2xl border-2 px-3 py-2 text-left transition ${
                 active
                   ? 'border-[#142e32] bg-[#ffcf56] shadow-[0_3px_0_#142e32]'
                   : 'border-[#c7d2c9] bg-[#fffdf8] hover:border-[#142e32]'
               }`}
             >
               <div className="flex items-center justify-between font-pixel text-[9px] text-[#567175]">
-                <span>L{c.number}</span>
+                <span>LVL {c.number}</span>
                 <span>
                   {cleared}/{total}
                 </span>
               </div>
-              <div className="mt-1 truncate text-xs font-extrabold text-[#142e32]">
+              <div className="mt-0.5 truncate text-xs font-extrabold text-[#142e32]">
                 {c.name}
               </div>
               <div className="truncate text-[10px] font-medium text-[#4a666a]">
@@ -454,71 +269,231 @@ export default function ExpeditionMapScreen({
         })}
       </div>
 
-      {/* 3. Level Milestone Banner */}
-      <div className="rpg-boss p-5 flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="font-pixel text-[10px] tracking-wider text-[#ffcf56]">
-            👑 LEVEL {camp.number} MILESTONE • {camp.milestoneBadge.toUpperCase()}
+      {/* 3. Mobile Toggle for Interactive Pixel World Map (Always Visible on Desktop lg:+) */}
+      <div className="lg:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            playClickSfx();
+            setShowMobileMap((v) => !v);
+          }}
+          className="w-full rounded-2xl border-2 border-[#142e32] bg-[#132c30] px-4 py-2.5 flex items-center justify-between text-xs font-extrabold text-[#ffcf56]"
+        >
+          <span className="inline-flex items-center gap-2 font-pixel text-[10px]">
+            <MapIcon className="h-4 w-4" />
+            {showMobileMap
+              ? 'HIDE MOUNTAIN WORLD MAP'
+              : 'OPEN INTERACTIVE MOUNTAIN WORLD MAP'}
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 transition-transform ${
+              showMobileMap ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {showMobileMap && (
+          <div className="mt-2.5">
+            <PixelWorldMap
+              selectedCampId={camp.id}
+              activeCampId={state.activeCampId}
+              completedCampIds={completedCampIds}
+              onSelectCamp={(id) => {
+                onSelectCamp(id);
+              }}
+            />
           </div>
-          <p className="text-xs sm:text-sm font-medium text-[#e3f2ef]">
-            {camp.milestoneGoal}
-          </p>
+        )}
+      </div>
+
+      {/* Desktop Side-by-Side World Map + Compact Camp Banner */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="hidden lg:block lg:col-span-7">
+          <PixelWorldMap
+            selectedCampId={camp.id}
+            activeCampId={state.activeCampId}
+            completedCampIds={completedCampIds}
+            onSelectCamp={onSelectCamp}
+          />
         </div>
 
-        {/* Track Filter Switcher */}
-        <div className="flex flex-wrap gap-1.5 rounded-xl border-2 border-[#142e32] bg-[#0b1b1e] p-1">
-          {(
-            [
-              { id: 'both', label: `Both Tracks (${allCampSkills.length})` },
-              { id: 'technical', label: `⚙️ Technical (${techDone}/${campTech.length})` },
-              { id: 'soft', label: `🗣️ Soft Skills (${softDone}/${campSoft.length})` },
-            ] as const
-          ).map((tv) => (
-            <button
-              key={tv.id}
-              type="button"
-              onClick={() => {
-                playClickSfx();
-                setTrackView(tv.id);
-              }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                trackView === tv.id
-                  ? 'bg-[#ffcf56] text-[#142e32]'
-                  : 'text-[#cde3df] hover:text-white'
-              }`}
+        {/* Compact Camp Header Card (Click "Camp Match & Goal" to expand details) */}
+        <div className="rpg-card overflow-hidden flex flex-col justify-between lg:col-span-5">
+          <div>
+            <div
+              className="relative h-28 sm:h-32 w-full bg-cover bg-center border-b-[2.5px] border-[#142e32] pixel-art"
+              style={{ backgroundImage: `url(${camp.biomeArt})` }}
             >
-              {tv.label}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#142e32]/90 via-[#142e32]/35 to-transparent" />
+              <div className="absolute bottom-2.5 left-4 right-4 flex items-end justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-pixel text-[9px] text-[#ffcf56]">
+                    LEVEL {camp.number} / 10 • {camp.dates.toUpperCase()}
+                  </div>
+                  <h1 className="truncate text-xl font-extrabold text-white">
+                    {camp.name}
+                  </h1>
+                </div>
+                <span className="shrink-0 rounded-lg border-2 border-[#142e32] bg-[#fffdf8] px-2.5 py-1 font-pixel text-[10px] font-bold text-[#142e32]">
+                  {totalDone}/{allCampSkills.length}
+                </span>
+              </div>
+            </div>
+
+            <div className="p-4 space-y-2.5">
+              <div className="text-xs sm:text-sm font-extrabold text-[#142e32]">
+                {camp.subtitle}
+              </div>
+
+              <div className="h-2.5 w-full overflow-hidden rounded-full border-2 border-[#142e32] bg-[#e5e0d0]">
+                <div
+                  className="h-full bg-[#0b6b58] transition-all duration-500"
+                  style={{
+                    width: `${
+                      allCampSkills.length
+                        ? (totalDone / allCampSkills.length) * 100
+                        : 0
+                    }%`,
+                  }}
+                />
+              </div>
+
+              {/* Click-to-open Camp UDS 3.0 / IITM / Milestone Brief */}
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  setShowCampBrief((v) => !v);
+                }}
+                className="w-full rounded-xl border border-[#c7d2c9] bg-[#faf7ef] px-3 py-2 flex items-center justify-between text-left text-xs font-bold text-[#142e32] hover:border-[#142e32]"
+              >
+                <span>
+                  {showCampBrief
+                    ? 'Hide UDS 3.0, College Match & Milestone'
+                    : 'View UDS 3.0, College Match & Milestone'}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 transition-transform ${
+                    showCampBrief ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {showCampBrief && (
+                <div className="space-y-2 rounded-xl border-2 border-[#c7d2c9] bg-[#faf7ef] p-3 text-xs">
+                  <div className="flex items-start gap-2 font-semibold text-[#9e5200]">
+                    <Flame className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>
+                      <strong>UDS 3.0:</strong> {camp.udsBatchFocus}
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2 font-semibold text-[#0f5499]">
+                    <GraduationCap className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>
+                      <strong>IITM BS:</strong> {camp.iitmTermFocus}
+                    </span>
+                  </div>
+                  <div className="border-t border-[#ded8c8] pt-2 text-[#142e32]">
+                    <strong>👑 Milestone ({camp.milestoneBadge}):</strong>{' '}
+                    {camp.milestoneGoal}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#e5e0d0] bg-[#faf7ef] px-4 py-2.5">
+            {state.activeCampId === camp.id ? (
+              <span className="font-pixel text-[10px] text-[#0b6b58]">
+                ⛺ HIKER HERE
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  playTravelSfx();
+                  onSetActiveHikerCamp(camp.id);
+                }}
+                className="rpg-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+              >
+                <Compass className="h-3.5 w-3.5" />
+                Move Hiker Here
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={!milestoneReady || milestoneClaimed}
+              onClick={() => {
+                onClaimMilestone(camp.id);
+                playBossVictorySfx();
+                spawnPixelConfetti();
+              }}
+              className={
+                milestoneClaimed
+                  ? 'inline-flex items-center gap-1 rounded-xl border-2 border-[#142e32] bg-[#a6e22e] px-2.5 py-1 font-pixel text-[9px] font-bold text-[#142e32]'
+                  : 'rpg-btn-gold inline-flex items-center gap-1 px-2.5 py-1.5 text-xs'
+              }
+            >
+              {milestoneClaimed ? (
+                <>
+                  <Award className="h-3.5 w-3.5" />
+                  {camp.milestoneBadge} ★
+                </>
+              ) : (
+                <>
+                  <Trophy className="h-3.5 w-3.5" />
+                  Claim +100 XP
+                </>
+              )}
             </button>
-          ))}
+          </div>
         </div>
       </div>
 
-      {/* 4. Separate Technical & Soft Skill Columns */}
-      {trackView === 'both' ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="font-pixel text-xs text-[#0b6b58]">
-                ⚙️ LEVEL {camp.number} TECHNICAL SKILLS ({techDone}/{campTech.length})
-              </h2>
-            </div>
-            {campTech.map(renderSkillRow)}
+      {/* 4. Compact Skill List With 1-Tap Technical / Soft Skill Switcher (Tap Any Skill -> Opens Modal!) */}
+      <div className="rpg-card p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="grid grid-cols-2 gap-1.5 w-full sm:w-auto rounded-xl border-2 border-[#142e32] bg-[#faf7ef] p-1">
+            <button
+              type="button"
+              onClick={() => {
+                playClickSfx();
+                setTrackTab('technical');
+              }}
+              className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                trackTab === 'technical'
+                  ? 'bg-[#0b6b58] text-white shadow-[0_2px_0_#142e32]'
+                  : 'text-[#355256] hover:text-[#142e32]'
+              }`}
+            >
+              ⚙️ Technical ({techDone}/{campTech.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playClickSfx();
+                setTrackTab('soft');
+              }}
+              className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                trackTab === 'soft'
+                  ? 'bg-[#ffcf56] text-[#142e32] shadow-[0_2px_0_#142e32]'
+                  : 'text-[#355256] hover:text-[#142e32]'
+              }`}
+            >
+              🗣️ Soft Skills ({softDone}/{campSoft.length})
+            </button>
           </div>
 
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="font-pixel text-xs text-[#8f5b00]">
-                🗣️ LEVEL {camp.number} SOFT SKILLS &amp; ENGLISH ({softDone}/{campSoft.length})
-              </h2>
-            </div>
-            {campSoft.map(renderSkillRow)}
-          </div>
+          <span className="font-pixel text-[9px] text-[#567175]">
+            TAP ANY SKILL TO OPEN LINKS &amp; NOTES
+          </span>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {(trackView === 'technical' ? campTech : campSoft).map(renderSkillRow)}
+
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+          {visibleSkills.map(renderCompactSkillRow)}
         </div>
-      )}
+      </div>
     </div>
   );
 }

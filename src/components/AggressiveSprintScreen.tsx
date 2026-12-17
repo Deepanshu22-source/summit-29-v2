@@ -17,17 +17,18 @@ import {
   SkillStatus,
 } from '@/types/roadmap';
 import {
-  ArrowRight,
   BookOpen,
   Check,
+  ChevronDown,
+  ChevronRight,
   Clock,
   ExternalLink,
   Flame,
   Lock,
-  ShieldCheck,
   Sun,
   Swords,
   Video,
+  X,
   Zap,
 } from 'lucide-react';
 
@@ -37,8 +38,14 @@ interface Props {
   onToggleSprintStep: (stepId: string, nextDone: boolean) => void;
   onOpenSkill: (skill: RoadmapSkill) => void;
   onQuickToggleSkillDone: (skillId: string, next: SkillStatus) => void;
-  onScheduleStepToday: (title: string, linkedSkillId?: string, stepId?: string) => void;
+  onScheduleStepToday: (
+    title: string,
+    linkedSkillId?: string,
+    stepId?: string
+  ) => void;
 }
+
+type SprintSubTab = 'steps' | 'resources' | 'skills';
 
 export default function AggressiveSprintScreen({
   state,
@@ -51,6 +58,10 @@ export default function AggressiveSprintScreen({
   const [selectedId, setSelectedId] = useState<string>(
     state.activeSprintId || 'SP-01'
   );
+  const [showSprintPicker, setShowSprintPicker] = useState(false);
+  const [showWhyBox, setShowWhyBox] = useState(false);
+  const [expandedStepId, setExpandedStepId] = useState<string | null>(null);
+  const [subTab, setSubTab] = useState<SprintSubTab>('steps');
 
   const preJan25Packs = COURSE_SPRINT_PACKS.filter(
     (p) => p.tier === 'pre-jan25-blitz'
@@ -61,10 +72,6 @@ export default function AggressiveSprintScreen({
 
   const sprint: CourseSprintPack =
     COURSE_SPRINT_PACKS.find((p) => p.id === selectedId) ||
-    COURSE_SPRINT_PACKS[0];
-
-  const lockedSprint =
-    COURSE_SPRINT_PACKS.find((p) => p.id === state.activeSprintId) ||
     COURSE_SPRINT_PACKS[0];
 
   const linkedSkills = sprint.linkedSkillIds
@@ -80,25 +87,15 @@ export default function AggressiveSprintScreen({
 
   const totalUnits = sprint.steps.length + linkedSkills.length;
   const completedUnits = stepsDoneCount + skillsDoneCount;
-  const pct = totalUnits > 0 ? Math.round((completedUnits / totalUnits) * 100) : 0;
+  const pct =
+    totalUnits > 0 ? Math.round((completedUnits / totalUnits) * 100) : 0;
 
-  const currentIndex = COURSE_SPRINT_PACKS.findIndex((p) => p.id === sprint.id);
-  const nextSprint =
-    currentIndex >= 0 && currentIndex + 1 < COURSE_SPRINT_PACKS.length
-      ? COURSE_SPRINT_PACKS[currentIndex + 1]
-      : null;
-
-  function renderPackButton(pack: CourseSprintPack) {
+  function renderPickerRow(pack: CourseSprintPack) {
     const active = pack.id === sprint.id;
-    const isLockedFocus = pack.id === state.activeSprintId;
+    const isLocked = pack.id === state.activeSprintId;
     const stDone = pack.steps.filter((s) =>
       Boolean(state.sprintStepDone[s.id])
     ).length;
-    const skDone = pack.linkedSkillIds.filter(
-      (id) => state.skillStatus[id] === 'done'
-    ).length;
-    const allClear =
-      stDone === pack.steps.length && skDone === pack.linkedSkillIds.length;
 
     return (
       <button
@@ -107,213 +104,312 @@ export default function AggressiveSprintScreen({
         onClick={() => {
           playClickSfx();
           setSelectedId(pack.id);
+          setShowSprintPicker(false);
         }}
-        className={`rounded-2xl border-2 p-3 text-left transition hover:-translate-y-0.5 ${
+        className={`w-full rounded-2xl border-2 px-3.5 py-2.5 flex items-center justify-between gap-2 text-left transition ${
           active
-            ? 'border-[#142e32] bg-[#ffcf56] shadow-[0_3px_0_#142e32]'
-            : allClear
-            ? 'border-[#0b6b58] bg-[#ecf8f1]'
+            ? 'border-[#142e32] bg-[#ffcf56]'
             : 'border-[#c7d2c9] bg-[#fffdf8] hover:border-[#142e32]'
         }`}
       >
-        <div className="flex items-center justify-between gap-1">
-          <span className="font-pixel text-[9px] font-bold text-[#142e32]">
-            #{pack.orderNumber}
-          </span>
-          <div className="flex items-center gap-1">
-            {isLockedFocus && (
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="font-pixel text-[9px] font-bold text-[#142e32]">
+              #{pack.orderNumber}
+            </span>
+            {isLocked && (
               <span className="rounded bg-[#142e32] px-1.5 py-0.5 font-pixel text-[8px] text-[#ffcf56]">
                 LOCKED
               </span>
             )}
-            <span className="font-pixel text-[9px] text-[#355256]">
-              {stDone}/{pack.steps.length}
+            <span className="truncate text-[10px] font-semibold text-[#567175]">
+              {pack.targetWindow.split('(')[0].trim()}
             </span>
           </div>
+          <div className="truncate text-xs sm:text-sm font-extrabold text-[#142e32]">
+            {pack.shortName}
+          </div>
         </div>
-        <div className="mt-1 truncate text-xs font-extrabold text-[#142e32]">
-          {pack.shortName}
-        </div>
-        <div className="mt-0.5 truncate text-[10px] font-medium text-[#4a666a]">
-          {pack.targetWindow.split('(')[0].trim()}
-        </div>
+
+        <span className="shrink-0 rounded-lg border border-[#142e32] bg-white px-2 py-0.5 font-pixel text-[9px] font-bold text-[#142e32]">
+          {stDone}/{pack.steps.length}
+        </span>
       </button>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* 1. Anti-Overload Doctrine Header */}
-      <div className="rpg-boss p-5 flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] tracking-wider text-[#ffcf56]">
-            <Zap className="h-3.5 w-3.5" />
-            AGGRESSIVE 1-BY-1 SOLO SPRINT MODE • ZERO PARALLEL OVERLOAD
-          </div>
-          <h1 className="text-lg sm:text-xl font-extrabold text-white">
-            Lock ONE Subject → Crush It Aggressively Start-to-Finish → Lock the Next
-          </h1>
-          <p className="text-xs font-medium text-[#cde3df]">
-            Fixes calendar-camp scattering: pick any single IITM BS or UDS 3.0 course below, execute its day-by-day milestones in one unbroken streak, and auto-sync <strong>+25 XP</strong> per skill to your main Mountain Map.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            playClickSfx();
-            setSelectedId(lockedSprint.id);
-          }}
-          className="rounded-2xl border-2 border-[#ffcf56] bg-[#0b1b1e] px-4 py-2.5 text-left transition hover:bg-[#122a2e]"
-        >
-          <div className="font-pixel text-[9px] text-[#ffcf56]">
-            🔒 YOUR ACTIVE SOLO LOCK
-          </div>
-          <div className="mt-0.5 text-xs font-extrabold text-white">
-            #{lockedSprint.orderNumber}: {lockedSprint.shortName}
-          </div>
-        </button>
-      </div>
-
-      {/* 2. Queue A: Pre-25-Jan Aggressive 4-Subject + Python Exam Blitz */}
-      <div className="rpg-card p-5 space-y-3">
+    <div className="space-y-4">
+      {/* 1. Compact Course Sprint Selector Header (Tap to Open 15-Sprint Picker Modal!) */}
+      <div className="rpg-boss p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] font-bold text-[#b35c00]">
-            <Flame className="h-3.5 w-3.5" />
-            PART 1: PRE-25-JAN AGGRESSIVE BLITZ QUEUE (18 DEC 2026 → 25 JAN 2027 • RUN IN STRICT ORDER 01 → 05)
+          <div className="inline-flex items-center gap-1.5 font-pixel text-[9px] text-[#ffcf56]">
+            <Zap className="h-3.5 w-3.5" />
+            1-BY-1 SOLO SPRINT MODE • SPRINT #{sprint.orderNumber} OF 15
           </div>
-          <span className="font-pixel text-[9px] text-[#0b6b58]">
-            PRE-CRUSHES PYTHON + BDM + MLF + DBMS + MAD 1
-          </span>
-        </div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-          {preJan25Packs.map(renderPackButton)}
-        </div>
-      </div>
 
-      {/* 3. Queue B: Full 2027-2029 Solo Course Sprints */}
-      <div className="rpg-card p-5 space-y-3">
-        <div className="font-pixel text-[10px] font-bold text-[#0b6b58]">
-          ⛰️ PART 2: 2027–2029 SOLO COURSE SPRINTS (PICK ANY 1 IITM / UDS 3.0 SUBJECT &amp; CRUSH 0% → 100%)
+          <button
+            type="button"
+            onClick={() => {
+              playClickSfx();
+              setShowSprintPicker(true);
+            }}
+            className="rpg-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+          >
+            Switch Course Sprint (15)
+            <ChevronDown className="h-3.5 w-3.5" />
+          </button>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-          {soloCoursePacks.map(renderPackButton)}
+
+        <div>
+          <h1 className="text-base sm:text-xl font-extrabold text-white">
+            {sprint.title}
+          </h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#cde3df]">
+            <span>📅 {sprint.targetWindow}</span>
+            <span>•</span>
+            <span className="inline-flex items-center gap-1 text-[#c3ed92]">
+              <Clock className="h-3 w-3" /> {sprint.dailyHours}
+            </span>
+          </div>
         </div>
-      </div>
 
-      {/* 4. Focused Single-Subject Execution Cockpit */}
-      <div className="rpg-card p-6 space-y-6 border-[3px] border-[#142e32]">
-        {/* Sprint Header & Lock Button */}
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#e5e0d0] pb-5">
-          <div className="space-y-2 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-lg border-2 border-[#142e32] bg-[#ffcf56] px-2.5 py-0.5 font-pixel text-[10px] font-bold text-[#142e32]">
-                SPRINT #{sprint.orderNumber} • {sprint.targetWindow}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-lg border border-[#0b6b58] bg-[#dff3e8] px-2.5 py-0.5 text-xs font-extrabold text-[#0b6b58]">
-                <Clock className="h-3.5 w-3.5" />
-                {sprint.dailyHours}
-              </span>
-            </div>
+        {/* Progress + Lock Action + Why Accordion */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          {state.activeSprintId === sprint.id ? (
+            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#142e32] bg-[#a6e22e] px-3 py-1.5 font-pixel text-[9px] font-bold text-[#142e32]">
+              <Lock className="h-3 w-3" />
+              LOCKED AS ACTIVE FOCUS ★
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                playTravelSfx();
+                onLockSprint(sprint.id);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#ffcf56] bg-[#0b1b1e] px-3 py-1.5 text-xs font-extrabold text-[#ffcf56]"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              Lock This Sprint as My Active Focus
+            </button>
+          )}
 
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#142e32]">
-              {sprint.title}
-            </h2>
+          <button
+            type="button"
+            onClick={() => {
+              playClickSfx();
+              setShowWhyBox((v) => !v);
+            }}
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#cde3df] hover:text-white"
+          >
+            {showWhyBox ? 'Hide Strategy' : 'Why This Order & Goal'}
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform ${
+                showWhyBox ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        </div>
 
-            <p className="text-xs sm:text-sm font-semibold leading-relaxed text-[#355256]">
-              <strong>Why This Sequence Works:</strong> {sprint.whyThisOrder}
+        {showWhyBox && (
+          <div className="rounded-2xl border border-[#355c61] bg-[#0b1b1e] p-3.5 space-y-1.5 text-xs text-[#d7ece8]">
+            <p>
+              <strong className="text-[#ffcf56]">Why This Sequence:</strong>{' '}
+              {sprint.whyThisOrder}
             </p>
-
-            <div className="inline-flex items-start gap-1.5 rounded-xl border-2 border-[#0b6b58] bg-[#e6f5ed] px-3 py-2 text-xs font-bold text-[#093d32]">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0b6b58]" />
-              <span>
-                <strong>Done When:</strong> {sprint.completionTarget}
-              </span>
-            </div>
+            <p>
+              <strong className="text-[#a6e22e]">100% Done When:</strong>{' '}
+              {sprint.completionTarget}
+            </p>
           </div>
+        )}
 
-          <div className="flex flex-col items-stretch sm:items-end gap-2.5 min-w-[210px]">
-            {state.activeSprintId === sprint.id ? (
-              <span className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#142e32] bg-[#a6e22e] px-4 py-2 font-pixel text-[10px] font-bold text-[#142e32] shadow-[0_2px_0_#142e32]">
-                <Lock className="h-3.5 w-3.5" />
-                LOCKED AS CURRENT FOCUS ★
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  playTravelSfx();
-                  onLockSprint(sprint.id);
-                }}
-                className="rpg-btn-gold inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs"
-              >
-                <Lock className="h-3.5 w-3.5" />
-                Lock as My Solo Focus
-              </button>
-            )}
+        <div className="h-2.5 w-full overflow-hidden rounded-full border border-[#355c61] bg-[#0b1b1e]">
+          <div
+            className="h-full bg-[#a6e22e] transition-all duration-500"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
 
-            {nextSprint && (
-              <button
-                type="button"
-                onClick={() => {
-                  playClickSfx();
-                  setSelectedId(nextSprint.id);
-                }}
-                className="rpg-btn-ghost inline-flex items-center justify-center gap-1 px-3 py-1.5 text-[11px]"
-              >
-                Next: #{nextSprint.orderNumber} {nextSprint.shortName}
-                <ArrowRight className="h-3 w-3" />
-              </button>
-            )}
+      {/* 2. Clean 3-Tab Cockpit Switcher (Steps | 3 Resources | Linked Skills — Zero Long Scroll!) */}
+      <div className="rpg-card p-4 space-y-3.5">
+        <div className="grid grid-cols-3 gap-1.5 rounded-xl border-2 border-[#142e32] bg-[#faf7ef] p-1">
+          <button
+            type="button"
+            onClick={() => {
+              playClickSfx();
+              setSubTab('steps');
+            }}
+            className={`rounded-lg px-2 py-2 text-xs font-extrabold transition ${
+              subTab === 'steps'
+                ? 'bg-[#0b6b58] text-white shadow-[0_2px_0_#142e32]'
+                : 'text-[#355256]'
+            }`}
+          >
+            ⚡ Steps ({stepsDoneCount}/{sprint.steps.length})
+          </button>
 
-            <div className="w-full space-y-1 pt-1">
-              <div className="flex justify-between font-pixel text-[9px] text-[#355256]">
-                <span>SPRINT COMPLETION</span>
-                <span>{pct}%</span>
-              </div>
-              <div className="h-3 w-full overflow-hidden rounded-full border-2 border-[#142e32] bg-[#e5e0d0]">
-                <div
-                  className="h-full bg-[#0b6b58] transition-all duration-500"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              playClickSfx();
+              setSubTab('resources');
+            }}
+            className={`rounded-lg px-2 py-2 text-xs font-extrabold transition ${
+              subTab === 'resources'
+                ? 'bg-[#ffcf56] text-[#142e32] shadow-[0_2px_0_#142e32]'
+                : 'text-[#355256]'
+            }`}
+          >
+            🎥 3 Resources
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              playClickSfx();
+              setSubTab('skills');
+            }}
+            className={`rounded-lg px-2 py-2 text-xs font-extrabold transition ${
+              subTab === 'skills'
+                ? 'bg-[#0b6b58] text-white shadow-[0_2px_0_#142e32]'
+                : 'text-[#355256]'
+            }`}
+          >
+            🏆 Skills ({skillsDoneCount}/{linkedSkills.length})
+          </button>
         </div>
 
-        {/* Strict 3-Slot Course Resources */}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <div className="rounded-2xl border-2 border-[#142e32] bg-[#132c30] p-4 text-white flex flex-col justify-between gap-3">
-            <div className="space-y-1">
+        {/* SUB-TAB 1: Compact Click-to-Expand Sprint Steps */}
+        {subTab === 'steps' && (
+          <div className="space-y-2">
+            <div className="font-pixel text-[9px] text-[#567175]">
+              TAP A STEP FOR DELIVERABLE &amp; +TODAY • TAP ✓ WHEN CLEARED
+            </div>
+            {sprint.steps.map((step, idx) => {
+              const isDone = Boolean(state.sprintStepDone[step.id]);
+              const isOpen = expandedStepId === step.id;
+
+              return (
+                <div
+                  key={step.id}
+                  className={`rounded-2xl border-2 transition ${
+                    isDone
+                      ? 'border-[#0b6b58] bg-[#ecf8f1]'
+                      : 'border-[#c7d2c9] bg-[#fffdf8]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2.5 px-3.5 py-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClickSfx();
+                        setExpandedStepId(isOpen ? null : step.id);
+                      }}
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span className="rounded border border-[#142e32] bg-[#ffcf56] px-1.5 py-0.5 font-pixel text-[9px] font-bold text-[#142e32]">
+                          STEP {idx + 1} • {step.dayWindow.toUpperCase()}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center gap-1 text-xs sm:text-sm font-extrabold text-[#142e32]">
+                        <span>{step.title}</span>
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 shrink-0 text-[#567175] transition-transform ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !isDone;
+                        onToggleSprintStep(step.id, next);
+                        if (next) {
+                          if (stepsDoneCount + 1 === sprint.steps.length) {
+                            playBossVictorySfx();
+                            spawnPixelConfetti();
+                          } else {
+                            playQuestClearSfx();
+                          }
+                        } else {
+                          playClickSfx();
+                        }
+                      }}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#142e32] ${
+                        isDone
+                          ? 'bg-[#a6e22e] shadow-[0_2px_0_#142e32]'
+                          : 'bg-[#faf7ef]'
+                      }`}
+                    >
+                      <Check
+                        className="h-4 w-4 stroke-[3] text-[#142e32]"
+                        style={{ opacity: isDone ? 1 : 0.25 }}
+                      />
+                    </button>
+                  </div>
+
+                  {isOpen && (
+                    <div className="border-t border-[#e5e0d0] bg-[#faf7ef] px-3.5 py-2.5 space-y-2 rounded-b-2xl">
+                      <p className="text-xs font-medium text-[#355256]">
+                        <strong>Proof of Completion:</strong> {step.deliverable}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playClickSfx();
+                          onScheduleStepToday(
+                            `${sprint.shortName}: ${step.title}`,
+                            sprint.linkedSkillIds[0],
+                            step.id
+                          );
+                        }}
+                        className="inline-flex items-center gap-1 rounded-xl border-2 border-[#142e32] bg-[#fff3c4] px-3 py-1 text-xs font-extrabold text-[#142e32] hover:bg-[#ffcf56]"
+                      >
+                        <Sun className="h-3.5 w-3.5" />
+                        Add This Step to Today’s Plan
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* SUB-TAB 2: Strict 3-Slot Course Resources */}
+        {subTab === 'resources' && (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="rounded-2xl border-2 border-[#142e32] bg-[#132c30] p-4 text-white space-y-2">
               <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#ffcf56]">
                 <Video className="h-3.5 w-3.5" />
                 1. SINGLE LECTURE TEACHER
               </div>
-              <div className="text-xs font-extrabold text-white">
+              <div className="text-xs font-extrabold">
                 {sprint.oneLectureTeacher.label}
               </div>
               <div className="font-pixel text-[9px] text-[#c3ed92]">
                 {sprint.oneLectureTeacher.expertOrOrg}
               </div>
-              <p className="text-[11px] leading-relaxed text-[#cde3df]">
+              <p className="text-[11px] text-[#cde3df]">
                 {sprint.oneLectureTeacher.note}
               </p>
-            </div>
-            <div>
               <a
                 href={sprint.oneLectureTeacher.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => playClickSfx()}
-                className="rpg-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px]"
+                className="rpg-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
               >
-                Open Lecture Course <ExternalLink className="h-3 w-3" />
+                Open Lecture <ExternalLink className="h-3 w-3" />
               </a>
             </div>
-          </div>
 
-          <div className="rounded-2xl border-2 border-[#142e32] bg-[#f6f1ff] p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-1">
+            <div className="rounded-2xl border-2 border-[#142e32] bg-[#f6f1ff] p-4 space-y-2">
               <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#5e2ca5]">
                 <BookOpen className="h-3.5 w-3.5" />
                 2. WORLD-EXPERT REVISION
@@ -324,25 +420,20 @@ export default function AggressiveSprintScreen({
               <div className="font-pixel text-[9px] text-[#5e2ca5]">
                 {sprint.bestRevisionDoc.expertOrOrg}
               </div>
-              <p className="text-[11px] font-medium leading-relaxed text-[#355256]">
+              <p className="text-[11px] text-[#355256]">
                 {sprint.bestRevisionDoc.note}
               </p>
-            </div>
-            <div>
               <a
                 href={sprint.bestRevisionDoc.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => playClickSfx()}
-                className="rpg-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px]"
+                className="rpg-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
               >
-                Open Revision Docs <ExternalLink className="h-3 w-3" />
+                Open Docs <ExternalLink className="h-3 w-3" />
               </a>
             </div>
-          </div>
 
-          <div className="rounded-2xl border-2 border-[#142e32] bg-[#ecf8f1] p-4 flex flex-col justify-between gap-3">
-            <div className="space-y-1">
+            <div className="rounded-2xl border-2 border-[#142e32] bg-[#ecf8f1] p-4 space-y-2">
               <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#0b6b58]">
                 <Swords className="h-3.5 w-3.5" />
                 3. HANDS-ON PRACTICE ARENA
@@ -353,217 +444,130 @@ export default function AggressiveSprintScreen({
               <div className="font-pixel text-[9px] text-[#0b6b58]">
                 {sprint.bestPracticeArena.expertOrOrg}
               </div>
-              <p className="text-[11px] font-medium leading-relaxed text-[#355256]">
+              <p className="text-[11px] text-[#355256]">
                 {sprint.bestPracticeArena.note}
               </p>
-            </div>
-            <div>
               <a
                 href={sprint.bestPracticeArena.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => playClickSfx()}
-                className="rpg-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px]"
+                className="rpg-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
               >
-                Open Practice Arena <ExternalLink className="h-3 w-3" />
+                Open Practice <ExternalLink className="h-3 w-3" />
               </a>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Ordered Day-by-Day / Week-by-Week Aggressive Execution Steps */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-pixel text-xs text-[#142e32]">
-              ⚡ STEP-BY-STEP AGGRESSIVE EXECUTION PLAN ({stepsDoneCount}/{sprint.steps.length} CLEARED)
-            </h3>
-          </div>
-
-          <div className="space-y-2.5">
-            {sprint.steps.map((step, idx) => {
-              const isDone = Boolean(state.sprintStepDone[step.id]);
-              return (
-                <div
-                  key={step.id}
-                  onClick={() => {
-                    const next = !isDone;
-                    onToggleSprintStep(step.id, next);
-                    if (next) {
-                      if (stepsDoneCount + 1 === sprint.steps.length) {
-                        playBossVictorySfx();
-                        spawnPixelConfetti();
-                      } else {
-                        playQuestClearSfx();
-                      }
-                    } else {
-                      playClickSfx();
-                    }
-                  }}
-                  className={`cursor-pointer rounded-2xl border-2 p-4 flex items-start justify-between gap-3 transition ${
-                    isDone
-                      ? 'border-[#0b6b58] bg-[#ecf8f1]'
-                      : 'border-[#c7d2c9] bg-[#fffdf8] hover:border-[#142e32]'
-                  }`}
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md border border-[#142e32] bg-[#ffcf56] px-2 py-0.5 font-pixel text-[10px] font-bold text-[#142e32]">
-                        STEP {idx + 1} • {step.dayWindow.toUpperCase()}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          playClickSfx();
-                          onScheduleStepToday(
-                            `${sprint.shortName}: ${step.title}`,
-                            sprint.linkedSkillIds[0],
-                            step.id
-                          );
-                        }}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#142e32] bg-[#fff3c4] px-2 py-0.5 font-pixel text-[9px] font-bold text-[#142e32] hover:bg-[#ffcf56]"
-                      >
-                        <Sun className="h-3 w-3" />+ TODAY
-                      </button>
-                    </div>
-                    <div className="text-sm font-extrabold text-[#142e32]">
-                      {step.title}
-                    </div>
-                    <p className="text-xs font-medium text-[#355256]">
-                      <strong>Proof of Completion:</strong> {step.deliverable}
-                    </p>
-                  </div>
-
-                  <div
-                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#142e32] ${
-                      isDone
-                        ? 'bg-[#a6e22e] shadow-[0_2px_0_#142e32]'
-                        : 'bg-[#faf7ef]'
-                    }`}
-                  >
-                    <Check
-                      className="h-4 w-4 stroke-[3] text-[#142e32]"
-                      style={{ opacity: isDone ? 1 : 0.25 }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Linked Roadmap Skills (Auto-Syncs +25 XP With Main 146-Skill Mountain Map) */}
-        <div className="space-y-3 border-t-2 border-[#e5e0d0] pt-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-pixel text-xs text-[#0b6b58]">
-              🏆 LINKED ROADMAP SKILLS IN THIS SPRINT ({skillsDoneCount}/{linkedSkills.length} MASTERED • AUTO-SYNCS +25 XP TO MAP)
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {/* SUB-TAB 3: Compact Linked Roadmap Skills (Tap -> Opens Full Skill Modal) */}
+        {subTab === 'skills' && (
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {linkedSkills.map((sk) => {
               const st = state.skillStatus[sk.id] || 'todo';
               return (
                 <div
                   key={sk.id}
-                  className={`rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${
+                  className={`rounded-2xl border-2 px-3.5 py-2.5 flex items-center justify-between gap-2.5 ${
                     st === 'done'
                       ? 'border-[#0b6b58] bg-[#ecf8f1]'
-                      : st === 'studying'
-                      ? 'border-[#142e32] bg-[#fff9e6]'
                       : 'border-[#c7d2c9] bg-white'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playClickSfx();
-                        onOpenSkill(sk);
-                      }}
-                      className="text-left space-y-1 flex-1"
-                    >
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-md border border-[#142e32] bg-[#ffcf56] px-2 py-0.5 font-pixel text-[10px] font-bold">
-                          {sk.id}
-                        </span>
-                        <span className="font-pixel text-[9px] text-[#0b6b58]">
-                          {sk.subjectGroup}
-                        </span>
-                      </div>
-                      <div className="text-sm font-extrabold text-[#142e32]">
-                        {sk.title}
-                      </div>
-                      <p className="text-xs font-medium text-[#425f63]">
-                        {sk.whatToMaster}
-                      </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next: SkillStatus = st === 'done' ? 'todo' : 'done';
-                        if (next === 'done') playQuestClearSfx();
-                        else playClickSfx();
-                        onQuickToggleSkillDone(sk.id, next);
-                      }}
-                      title={st === 'done' ? 'Undo Mastered' : 'Mark Mastered (+25 XP)'}
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#142e32] ${
-                        st === 'done' ? 'bg-[#a6e22e]' : 'bg-[#faf7ef]'
-                      }`}
-                    >
-                      <Check
-                        className="h-4 w-4 stroke-[3] text-[#142e32]"
-                        style={{ opacity: st === 'done' ? 1 : 0.25 }}
-                      />
-                    </button>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e0d0] pt-2 text-[11px] font-bold">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <a
-                        href={sk.lectureSource.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-md border border-[#142e32] bg-[#132c30] px-2 py-0.5 text-[#ffcf56] hover:bg-[#1f4248]"
-                      >
-                        🎥 Lecture ↗
-                      </a>
-                      <a
-                        href={sk.revisionResource.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-md border border-[#d4c4f7] bg-[#f6f1ff] px-2 py-0.5 text-[#5e2ca5]"
-                      >
-                        📖 Docs ↗
-                      </a>
-                      <a
-                        href={sk.practiceResource.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-md border border-[#b9dfd0] bg-[#ecf8f1] px-2 py-0.5 text-[#0b6b58]"
-                      >
-                        ⚔️ Practice ↗
-                      </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSfx();
+                      onOpenSkill(sk);
+                    }}
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="rounded border border-[#142e32] bg-[#ffcf56] px-1.5 py-0.5 font-pixel text-[9px] font-bold">
+                        {sk.id}
+                      </span>
+                      <span className="truncate font-pixel text-[8px] text-[#0b6b58]">
+                        {sk.subjectGroup}
+                      </span>
                     </div>
+                    <div className="mt-0.5 flex items-center gap-1 text-xs sm:text-sm font-extrabold text-[#142e32]">
+                      <span className="line-clamp-1">{sk.title}</span>
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#567175]" />
+                    </div>
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playClickSfx();
-                        onOpenSkill(sk);
-                      }}
-                      className="font-pixel text-[9px] text-[#567175] hover:text-[#142e32]"
-                    >
-                      CARD →
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next: SkillStatus = st === 'done' ? 'todo' : 'done';
+                      if (next === 'done') playQuestClearSfx();
+                      else playClickSfx();
+                      onQuickToggleSkillDone(sk.id, next);
+                    }}
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#142e32] ${
+                      st === 'done' ? 'bg-[#a6e22e]' : 'bg-[#faf7ef]'
+                    }`}
+                  >
+                    <Check
+                      className="h-4 w-4 stroke-[3] text-[#142e32]"
+                      style={{ opacity: st === 'done' ? 1 : 0.25 }}
+                    />
+                  </button>
                 </div>
               );
             })}
           </div>
-        </div>
+        )}
       </div>
+
+      {/* 3. Click-to-Open 15-Sprint Picker Modal */}
+      {showSprintPicker && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c1d20]/70 p-4 backdrop-blur-xs"
+          onClick={() => setShowSprintPicker(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="rpg-card max-h-[88vh] w-full max-w-xl overflow-y-auto p-5 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="font-pixel text-[9px] text-[#0b6b58]">
+                  ⚡ CHOOSE 1 COURSE SPRINT AT A TIME
+                </div>
+                <h2 className="text-lg font-extrabold text-[#142e32]">
+                  Select Your Solo Course Sprint
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSprintPicker(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#142e32] bg-[#faf7ef]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-1 font-pixel text-[9px] font-bold text-[#b35c00]">
+                <Flame className="h-3.5 w-3.5" />
+                PART 1: PRE-25-JAN AGGRESSIVE BLITZ (#01 → #05)
+              </div>
+              <div className="space-y-1.5">
+                {preJan25Packs.map(renderPickerRow)}
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <div className="font-pixel text-[9px] font-bold text-[#0b6b58]">
+                ⛰️ PART 2: 2027–2029 SOLO COURSE SPRINTS (#06 → #15)
+              </div>
+              <div className="space-y-1.5">
+                {soloCoursePacks.map(renderPickerRow)}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
