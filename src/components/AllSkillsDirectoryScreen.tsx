@@ -11,12 +11,14 @@ interface Props {
   state: RoadmapSaveState;
   onOpenSkill: (skill: RoadmapSkill) => void;
   onQuickToggleDone: (skillId: string, next: SkillStatus) => void;
+  onAddSkillToToday: (skill: RoadmapSkill) => void;
 }
 
 export default function AllSkillsDirectoryScreen({
   state,
   onOpenSkill,
   onQuickToggleDone,
+  onAddSkillToToday,
 }: Props) {
   const [query, setQuery] = useState('');
   const [trackFilter, setTrackFilter] = useState<'all' | 'technical' | 'soft'>('all');
@@ -224,6 +226,16 @@ export default function AllSkillsDirectoryScreen({
                     >
                       ⚔️ {sk.practiceResource.expertOrOrg} ↗
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClickSfx();
+                        onAddSkillToToday(sk);
+                      }}
+                      className="rounded-md border border-[#142e32] bg-[#fff3c4] px-2 py-0.5 text-[#142e32] hover:bg-[#ffcf56]"
+                    >
+                      ☀️ + Today
+                    </button>
                   </div>
 
                   <button

@@ -21,12 +21,14 @@ import {
   ExternalLink,
   Flame,
   GraduationCap,
+  Sun,
   Trophy,
   Zap,
 } from 'lucide-react';
 
 interface Props {
   state: RoadmapSaveState;
+  todayKey: string;
   selectedCampId: number;
   onSelectCamp: (campId: number) => void;
   onSetActiveHikerCamp: (campId: number) => void;
@@ -34,10 +36,13 @@ interface Props {
   onQuickToggleDone: (skillId: string, next: SkillStatus) => void;
   onClaimMilestone: (campId: number) => void;
   onJumpToSprintMode: () => void;
+  onJumpToToday: () => void;
+  onAddSkillToToday: (skill: RoadmapSkill) => void;
 }
 
 export default function ExpeditionMapScreen({
   state,
+  todayKey,
   selectedCampId,
   onSelectCamp,
   onSetActiveHikerCamp,
@@ -45,6 +50,8 @@ export default function ExpeditionMapScreen({
   onQuickToggleDone,
   onClaimMilestone,
   onJumpToSprintMode,
+  onJumpToToday,
+  onAddSkillToToday,
 }: Props) {
   const [trackView, setTrackView] = useState<'both' | 'technical' | 'soft'>('both');
 
@@ -76,6 +83,8 @@ export default function ExpeditionMapScreen({
   const activeSprintStepsDone = activeSprint.steps.filter((s) =>
     Boolean(state.sprintStepDone[s.id])
   ).length;
+  const todayItems = todayKey ? state.dailySchedules[todayKey] || [] : [];
+  const todayDone = todayItems.filter((it) => it.done).length;
 
   function renderSkillRow(skill: RoadmapSkill) {
     const st = state.skillStatus[skill.id] || 'todo';
@@ -210,6 +219,17 @@ export default function ExpeditionMapScreen({
               >
                 ⚔️ Practice ({skill.practiceResource.expertOrOrg}) ↗
               </a>
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  onAddSkillToToday(skill);
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#142e32] bg-[#fff3c4] px-2 py-0.5 text-[#142e32] hover:bg-[#ffcf56]"
+                title="Add to Today's Study Schedule"
+              >
+                ☀️ + Today
+              </button>
             </div>
 
             <button
@@ -245,17 +265,31 @@ export default function ExpeditionMapScreen({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            playClickSfx();
-            onJumpToSprintMode();
-          }}
-          className="rpg-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
-        >
-          <Zap className="h-3.5 w-3.5" />
-          Open 1-by-1 Sprint Mode (Pre-Jan 25 Blitz) →
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              playClickSfx();
+              onJumpToToday();
+            }}
+            className="rpg-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+          >
+            <Sun className="h-3.5 w-3.5" />
+            Today’s Plan ({todayDone}/{todayItems.length}) →
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              playClickSfx();
+              onJumpToSprintMode();
+            }}
+            className="rpg-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+          >
+            <Zap className="h-3.5 w-3.5" />
+            1-by-1 Sprint Mode →
+          </button>
+        </div>
       </div>
 
       {/* 1. Interactive Pixel World Map + Illustrated Camp Dossier */}

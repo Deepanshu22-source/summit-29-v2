@@ -63,6 +63,8 @@ export default function SaveAndCheckpointsScreen({
           skillNotes: parsed.skillNotes || {},
           campMilestones: parsed.campMilestones || {},
           sprintStepDone: parsed.sprintStepDone || {},
+          dailySchedules: parsed.dailySchedules || {},
+          dailyReflections: parsed.dailyReflections || {},
         });
         playQuestClearSfx();
         setMsg('Restored your Summit 29 roadmap progress, sprint steps, and checkpoints!');

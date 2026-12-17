@@ -25,6 +25,7 @@ import {
   Flame,
   Lock,
   ShieldCheck,
+  Sun,
   Swords,
   Video,
   Zap,
@@ -36,6 +37,7 @@ interface Props {
   onToggleSprintStep: (stepId: string, nextDone: boolean) => void;
   onOpenSkill: (skill: RoadmapSkill) => void;
   onQuickToggleSkillDone: (skillId: string, next: SkillStatus) => void;
+  onScheduleStepToday: (title: string, linkedSkillId?: string, stepId?: string) => void;
 }
 
 export default function AggressiveSprintScreen({
@@ -44,6 +46,7 @@ export default function AggressiveSprintScreen({
   onToggleSprintStep,
   onOpenSkill,
   onQuickToggleSkillDone,
+  onScheduleStepToday,
 }: Props) {
   const [selectedId, setSelectedId] = useState<string>(
     state.activeSprintId || 'SP-01'
@@ -407,6 +410,21 @@ export default function AggressiveSprintScreen({
                       <span className="rounded-md border border-[#142e32] bg-[#ffcf56] px-2 py-0.5 font-pixel text-[10px] font-bold text-[#142e32]">
                         STEP {idx + 1} • {step.dayWindow.toUpperCase()}
                       </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          playClickSfx();
+                          onScheduleStepToday(
+                            `${sprint.shortName}: ${step.title}`,
+                            sprint.linkedSkillIds[0],
+                            step.id
+                          );
+                        }}
+                        className="inline-flex items-center gap-1 rounded-md border border-[#142e32] bg-[#fff3c4] px-2 py-0.5 font-pixel text-[9px] font-bold text-[#142e32] hover:bg-[#ffcf56]"
+                      >
+                        <Sun className="h-3 w-3" />+ TODAY
+                      </button>
                     </div>
                     <div className="text-sm font-extrabold text-[#142e32]">
                       {step.title}

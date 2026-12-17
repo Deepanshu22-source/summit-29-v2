@@ -13,6 +13,7 @@ import {
   Flame,
   GraduationCap,
   Sparkles,
+  Sun,
   Swords,
   Video,
   X,
@@ -22,18 +23,22 @@ interface Props {
   skill: RoadmapSkill | null;
   status: SkillStatus;
   note: string;
+  isScheduledToday?: boolean;
   onClose: () => void;
   onChangeStatus: (skillId: string, next: SkillStatus) => void;
   onChangeNote: (skillId: string, note: string) => void;
+  onAddToToday?: (skill: RoadmapSkill) => void;
 }
 
 export default function SkillDetailModal({
   skill,
   status,
   note,
+  isScheduledToday,
   onClose,
   onChangeStatus,
   onChangeNote,
+  onAddToToday,
 }: Props) {
   if (!skill) return null;
   const camp = CAMPS[skill.campId] || CAMPS[0];
@@ -290,6 +295,24 @@ export default function SkillDetailModal({
               <Clock className="h-3.5 w-3.5" />
               Studying Now
             </button>
+
+            {onAddToToday && (
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  onAddToToday(skill);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3.5 py-2 text-xs font-extrabold ${
+                  isScheduledToday
+                    ? 'border-[#0b6b58] bg-[#dff3e8] text-[#0b6b58]'
+                    : 'border-[#142e32] bg-[#fff3c4] text-[#142e32] hover:bg-[#ffcf56]'
+                }`}
+              >
+                <Sun className="h-3.5 w-3.5" />
+                {isScheduledToday ? '✓ In Today’s Schedule' : '+ Schedule Today'}
+              </button>
+            )}
 
             <button
               type="button"

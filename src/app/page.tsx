@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import ExpeditionMapScreen from '@/components/ExpeditionMapScreen';
+import TodayScheduleScreen from '@/components/TodayScheduleScreen';
 import AggressiveSprintScreen from '@/components/AggressiveSprintScreen';
 import WholeSubjectsScreen from '@/components/WholeSubjectsScreen';
 import AllSkillsDirectoryScreen from '@/components/AllSkillsDirectoryScreen';
@@ -11,22 +12,29 @@ import { ALL_SKILLS } from '@/data/softSkills';
 import { isSfxMuted, playClickSfx, setSfxMuted } from '@/lib/gameSfx';
 import {
   DEFAULT_ROADMAP_STATE,
+  formatLocalDateKey,
   loadRoadmapState,
   saveRoadmapState,
 } from '@/lib/roadmapStorage';
-import { RoadmapSaveState, RoadmapSkill, SkillStatus } from '@/types/roadmap';
+import {
+  DailyScheduleItem,
+  RoadmapSaveState,
+  RoadmapSkill,
+  SkillStatus,
+} from '@/types/roadmap';
 import {
   Backpack,
   BookOpen,
   Compass,
   Layers,
   Star,
+  Sun,
   Volume2,
   VolumeX,
   Zap,
 } from 'lucide-react';
 
-type TabId = 'map' | 'sprints' | 'subjects' | 'all-skills' | 'save';
+type TabId = 'map' | 'today' | 'sprints' | 'subjects' | 'all-skills' | 'save';
 
 const TITLES = [
   'Lv.1 Basecamp Explorer',
@@ -44,13 +52,19 @@ const TITLES = [
 export default function HomePage() {
   const [hydrated, setHydrated] = useState(false);
   const [state, setState] = useState<RoadmapSaveState>(DEFAULT_ROADMAP_STATE);
+  const [todayKey, setTodayKey] = useState<string>('2026-12-17');
+  const [selectedDateKey, setSelectedDateKey] = useState<string>('2026-12-17');
   const [selectedCampId, setSelectedCampId] = useState<number>(0);
   const [tab, setTab] = useState<TabId>('map');
   const [modalSkill, setModalSkill] = useState<RoadmapSkill | null>(null);
   const [muted, setMuted] = useState<boolean>(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const loaded = loadRoadmapState();
+    const nowKey = formatLocalDateKey(new Date());
+    setTodayKey(nowKey);
+    setSelectedDateKey(nowKey);
     setState(loaded);
     setSelectedCampId(loaded.activeCampId || 0);
     setMuted(isSfxMuted());
@@ -61,6 +75,13 @@ export default function HomePage() {
     if (!hydrated) return;
     saveRoadmapState(state);
   }, [state, hydrated]);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    window.setTimeout(() => {
+      setToastMsg((curr) => (curr === msg ? null : curr));
+    }, 2800);
+  }, []);
 
   const handleChangeStatus = useCallback((skillId: string, next: SkillStatus) => {
     setState((prev) => ({
@@ -113,6 +134,90 @@ export default function HomePage() {
     }));
   }, []);
 
+  const handleUpdateDayItems = useCallback(
+    (dateKey: string, items: DailyScheduleItem[]) => {
+      setState((prev) => ({
+        ...prev,
+        dailySchedules: {
+          ...prev.dailySchedules,
+          [dateKey]: items,
+        },
+      }));
+    },
+    []
+  );
+
+  const handleUpdateDayReflection = useCallback(
+    (dateKey: string, note: string) => {
+      setState((prev) => ({
+        ...prev,
+        dailyReflections: {
+          ...prev.dailyReflections,
+          [dateKey]: note,
+        },
+      }));
+    },
+    []
+  );
+
+  const handleAddSkillToToday = useCallback(
+    (skill: RoadmapSkill) => {
+      setState((prev) => {
+        const existing = prev.dailySchedules[todayKey] || [];
+        if (existing.some((it) => it.linkedSkillId === skill.id && !it.done)) {
+          return prev;
+        }
+        const nextItem: DailyScheduleItem = {
+          id: `blk-${Math.random().toString(36).slice(2, 10)}`,
+          timeSlot: skill.track === 'soft' ? '18:00 – 18:30' : 'Study Block',
+          hours: skill.track === 'soft' ? 0.5 : 2,
+          mode: skill.track === 'soft' ? 'english' : 'lecture',
+          title: `${skill.id}: ${skill.title}`,
+          linkedSkillId: skill.id,
+          done: false,
+        };
+        return {
+          ...prev,
+          dailySchedules: {
+            ...prev.dailySchedules,
+            [todayKey]: [...existing, nextItem],
+          },
+        };
+      });
+      setSelectedDateKey(todayKey);
+      showToast(`Scheduled "${skill.id}: ${skill.title}" for Today!`);
+    },
+    [todayKey, showToast]
+  );
+
+  const handleScheduleSprintStepToday = useCallback(
+    (title: string, linkedSkillId?: string, stepId?: string) => {
+      setState((prev) => {
+        const existing = prev.dailySchedules[todayKey] || [];
+        const nextItem: DailyScheduleItem = {
+          id: `blk-${Math.random().toString(36).slice(2, 10)}`,
+          timeSlot: 'Solo Sprint Block',
+          hours: 3,
+          mode: 'lecture',
+          title,
+          linkedSkillId,
+          linkedSprintStepId: stepId,
+          done: false,
+        };
+        return {
+          ...prev,
+          dailySchedules: {
+            ...prev.dailySchedules,
+            [todayKey]: [...existing, nextItem],
+          },
+        };
+      });
+      setSelectedDateKey(todayKey);
+      showToast(`Added "${title}" to Today’s Schedule!`);
+    },
+    [todayKey, showToast]
+  );
+
   const totalXp = useMemo(() => {
     let xp = 0;
     for (const sk of ALL_SKILLS) {
@@ -128,6 +233,9 @@ export default function HomePage() {
     [state.skillStatus]
   );
 
+  const todayBlocks = state.dailySchedules[todayKey] || [];
+  const todayRemainingCount = todayBlocks.filter((b) => !b.done).length;
+
   const playerTitle = TITLES[Math.min(TITLES.length - 1, Math.floor(totalXp / 450))];
 
   if (!hydrated) {
@@ -138,18 +246,32 @@ export default function HomePage() {
     );
   }
 
-  const navItems: { id: TabId; label: string; icon: React.ReactNode; badge?: number }[] = [
+  const navItems: { id: TabId; label: string; icon: React.ReactNode; badge?: string | number }[] = [
     { id: 'map', label: 'Mountain Map', icon: <Compass className="h-4 w-4" /> },
-    { id: 'sprints', label: '1-by-1 Sprint Mode', icon: <Zap className="h-4 w-4" /> },
-    { id: 'subjects', label: 'Subject Guides (14)', icon: <BookOpen className="h-4 w-4" /> },
+    {
+      id: 'today',
+      label: 'Today’s Plan',
+      icon: <Sun className="h-4 w-4" />,
+      badge:
+        todayBlocks.length > 0
+          ? `${todayBlocks.length - todayRemainingCount}/${todayBlocks.length}`
+          : undefined,
+    },
+    { id: 'sprints', label: '1-by-1 Sprints', icon: <Zap className="h-4 w-4" /> },
+    { id: 'subjects', label: 'Guides (14)', icon: <BookOpen className="h-4 w-4" /> },
     { id: 'all-skills', label: 'All 146 Skills', icon: <Layers className="h-4 w-4" /> },
     {
       id: 'save',
-      label: 'Checkpoints',
+      label: 'Save',
       icon: <Backpack className="h-4 w-4" />,
       badge: studyingCount || undefined,
     },
   ];
+
+  const isModalSkillScheduledToday = Boolean(
+    modalSkill &&
+      todayBlocks.some((it) => it.linkedSkillId === modalSkill.id)
+  );
 
   return (
     <div className="min-h-screen pb-14">
@@ -193,9 +315,11 @@ export default function HomePage() {
                     playClickSfx();
                     setTab(item.id);
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-2.5 py-1.5 text-xs font-extrabold transition ${
                     active
                       ? 'border-[#142e32] bg-[#0b6b58] text-white shadow-[0_3px_0_#142e32]'
+                      : item.id === 'today'
+                      ? 'border-[#142e32] bg-[#ffcf56] text-[#142e32] hover:bg-[#ffd978]'
                       : item.id === 'sprints'
                       ? 'border-[#142e32] bg-[#fff3c4] text-[#142e32] hover:bg-[#ffcf56]'
                       : 'border-transparent text-[#355256] hover:border-[#142e32] hover:bg-[#f4efe2]'
@@ -204,7 +328,7 @@ export default function HomePage() {
                   {item.icon}
                   <span>{item.label}</span>
                   {item.badge !== undefined && (
-                    <span className="rounded-md border border-[#142e32] bg-[#ffcf56] px-1.5 font-pixel text-[9px] text-[#142e32]">
+                    <span className="rounded-md border border-[#142e32] bg-white px-1.5 font-pixel text-[9px] text-[#142e32]">
                       {item.badge}
                     </span>
                   )}
@@ -243,6 +367,7 @@ export default function HomePage() {
         {tab === 'map' && (
           <ExpeditionMapScreen
             state={state}
+            todayKey={todayKey}
             selectedCampId={selectedCampId}
             onSelectCamp={(id) => setSelectedCampId(id)}
             onSetActiveHikerCamp={handleSetActiveHikerCamp}
@@ -250,6 +375,20 @@ export default function HomePage() {
             onQuickToggleDone={handleChangeStatus}
             onClaimMilestone={handleClaimMilestone}
             onJumpToSprintMode={() => setTab('sprints')}
+            onJumpToToday={() => setTab('today')}
+            onAddSkillToToday={handleAddSkillToToday}
+          />
+        )}
+
+        {tab === 'today' && (
+          <TodayScheduleScreen
+            state={state}
+            todayKey={todayKey}
+            selectedDateKey={selectedDateKey}
+            onSelectDateKey={setSelectedDateKey}
+            onUpdateDayItems={handleUpdateDayItems}
+            onUpdateDayReflection={handleUpdateDayReflection}
+            onOpenSkill={(sk) => setModalSkill(sk)}
           />
         )}
 
@@ -260,6 +399,7 @@ export default function HomePage() {
             onToggleSprintStep={handleToggleSprintStep}
             onOpenSkill={(sk) => setModalSkill(sk)}
             onQuickToggleSkillDone={handleChangeStatus}
+            onScheduleStepToday={handleScheduleSprintStepToday}
           />
         )}
 
@@ -275,6 +415,7 @@ export default function HomePage() {
             state={state}
             onOpenSkill={(sk) => setModalSkill(sk)}
             onQuickToggleDone={handleChangeStatus}
+            onAddSkillToToday={handleAddSkillToToday}
           />
         )}
 
@@ -287,14 +428,34 @@ export default function HomePage() {
         )}
       </main>
 
+      {/* Bottom-Right RPG Toast Notification */}
+      {toastMsg && (
+        <div className="fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-2xl border-2 border-[#142e32] bg-[#132c30] px-4 py-3 text-xs font-extrabold text-white shadow-[0_4px_0_#142e32]">
+          <span>☀️ {toastMsg}</span>
+          <button
+            type="button"
+            onClick={() => {
+              playClickSfx();
+              setToastMsg(null);
+              setTab('today');
+            }}
+            className="rounded-lg border border-[#142e32] bg-[#ffcf56] px-2.5 py-1 font-pixel text-[9px] text-[#142e32]"
+          >
+            OPEN TODAY →
+          </button>
+        </div>
+      )}
+
       {/* Skill Complete Resource & UDS 3.0 / IITM Match Modal */}
       <SkillDetailModal
         skill={modalSkill}
         status={modalSkill ? state.skillStatus[modalSkill.id] || 'todo' : 'todo'}
         note={modalSkill ? state.skillNotes[modalSkill.id] || '' : ''}
+        isScheduledToday={isModalSkillScheduledToday}
         onClose={() => setModalSkill(null)}
         onChangeStatus={handleChangeStatus}
         onChangeNote={handleChangeNote}
+        onAddToToday={handleAddSkillToToday}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import { RoadmapSaveState, SkillStatus } from '@/types/roadmap';
+import { DailyScheduleItem, RoadmapSaveState, SkillStatus } from '@/types/roadmap';
 
 export const ROADMAP_STORAGE_KEY = 'summit29.v3.roadmap';
 
@@ -10,7 +10,34 @@ export const DEFAULT_ROADMAP_STATE: RoadmapSaveState = {
   skillNotes: {},
   campMilestones: {},
   sprintStepDone: {},
+  dailySchedules: {},
+  dailyReflections: {},
 };
+
+export function formatLocalDateKey(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function shiftDateKey(dateKey: string, deltaDays: number): string {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(y, (m || 1) - 1, (d || 1) + deltaDays);
+  return formatLocalDateKey(dt);
+}
+
+export function formatPrettyDateKey(dateKey: string): string {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  if (!y || !m || !d) return dateKey;
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
 
 export function loadRoadmapState(): RoadmapSaveState {
   if (typeof window === 'undefined') return DEFAULT_ROADMAP_STATE;
@@ -30,6 +57,10 @@ export function loadRoadmapState(): RoadmapSaveState {
       skillNotes: (parsed.skillNotes as Record<string, string>) || {},
       campMilestones: (parsed.campMilestones as Record<number, boolean>) || {},
       sprintStepDone: (parsed.sprintStepDone as Record<string, boolean>) || {},
+      dailySchedules:
+        (parsed.dailySchedules as Record<string, DailyScheduleItem[]>) || {},
+      dailyReflections:
+        (parsed.dailyReflections as Record<string, string>) || {},
     };
   } catch {
     return DEFAULT_ROADMAP_STATE;

@@ -83,6 +83,24 @@ export interface CourseSprintPack {
   linkedSkillIds: string[];
 }
 
+export type DailyBlockMode =
+  | 'lecture'
+  | 'cold-practice'
+  | 'revision'
+  | 'college'
+  | 'english';
+
+export interface DailyScheduleItem {
+  id: string;
+  timeSlot: string; // e.g. "07:00 – 10:00" or "Morning Block"
+  hours: number; // e.g. 3
+  mode: DailyBlockMode;
+  title: string; // What specifically to learn/finish today
+  linkedSkillId?: string; // Optional T01..T76 / S01..S70 to pull 3-slot links automatically
+  linkedSprintStepId?: string; // Optional SP-xx-y step ID
+  done: boolean;
+}
+
 export interface RoadmapSaveState {
   v: 3;
   activeCampId: number;
@@ -91,4 +109,6 @@ export interface RoadmapSaveState {
   skillNotes: Record<string, string>;
   campMilestones: Record<number, boolean>;
   sprintStepDone: Record<string, boolean>;
+  dailySchedules: Record<string, DailyScheduleItem[]>; // keyed by YYYY-MM-DD local date
+  dailyReflections: Record<string, string>; // keyed by YYYY-MM-DD local date
 }
