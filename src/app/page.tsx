@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import ExpeditionMapScreen from '@/components/ExpeditionMapScreen';
+import AggressiveSprintScreen from '@/components/AggressiveSprintScreen';
 import WholeSubjectsScreen from '@/components/WholeSubjectsScreen';
 import AllSkillsDirectoryScreen from '@/components/AllSkillsDirectoryScreen';
 import SaveAndCheckpointsScreen from '@/components/SaveAndCheckpointsScreen';
@@ -22,9 +23,10 @@ import {
   Star,
   Volume2,
   VolumeX,
+  Zap,
 } from 'lucide-react';
 
-type TabId = 'map' | 'subjects' | 'all-skills' | 'save';
+type TabId = 'map' | 'sprints' | 'subjects' | 'all-skills' | 'save';
 
 const TITLES = [
   'Lv.1 Basecamp Explorer',
@@ -94,6 +96,23 @@ export default function HomePage() {
     }));
   }, []);
 
+  const handleLockSprint = useCallback((sprintId: string) => {
+    setState((prev) => ({
+      ...prev,
+      activeSprintId: sprintId,
+    }));
+  }, []);
+
+  const handleToggleSprintStep = useCallback((stepId: string, nextDone: boolean) => {
+    setState((prev) => ({
+      ...prev,
+      sprintStepDone: {
+        ...prev.sprintStepDone,
+        [stepId]: nextDone,
+      },
+    }));
+  }, []);
+
   const totalXp = useMemo(() => {
     let xp = 0;
     for (const sk of ALL_SKILLS) {
@@ -120,12 +139,13 @@ export default function HomePage() {
   }
 
   const navItems: { id: TabId; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'map', label: 'Expedition Roadmap', icon: <Compass className="h-4 w-4" /> },
-    { id: 'subjects', label: 'Whole-Subject Guides (14)', icon: <BookOpen className="h-4 w-4" /> },
+    { id: 'map', label: 'Mountain Map', icon: <Compass className="h-4 w-4" /> },
+    { id: 'sprints', label: '1-by-1 Sprint Mode', icon: <Zap className="h-4 w-4" /> },
+    { id: 'subjects', label: 'Subject Guides (14)', icon: <BookOpen className="h-4 w-4" /> },
     { id: 'all-skills', label: 'All 146 Skills', icon: <Layers className="h-4 w-4" /> },
     {
       id: 'save',
-      label: 'Checkpoints & Save',
+      label: 'Checkpoints',
       icon: <Backpack className="h-4 w-4" />,
       badge: studyingCount || undefined,
     },
@@ -176,6 +196,8 @@ export default function HomePage() {
                   className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition ${
                     active
                       ? 'border-[#142e32] bg-[#0b6b58] text-white shadow-[0_3px_0_#142e32]'
+                      : item.id === 'sprints'
+                      ? 'border-[#142e32] bg-[#fff3c4] text-[#142e32] hover:bg-[#ffcf56]'
                       : 'border-transparent text-[#355256] hover:border-[#142e32] hover:bg-[#f4efe2]'
                   }`}
                 >
@@ -227,6 +249,17 @@ export default function HomePage() {
             onOpenSkill={(sk) => setModalSkill(sk)}
             onQuickToggleDone={handleChangeStatus}
             onClaimMilestone={handleClaimMilestone}
+            onJumpToSprintMode={() => setTab('sprints')}
+          />
+        )}
+
+        {tab === 'sprints' && (
+          <AggressiveSprintScreen
+            state={state}
+            onLockSprint={handleLockSprint}
+            onToggleSprintStep={handleToggleSprintStep}
+            onOpenSkill={(sk) => setModalSkill(sk)}
+            onQuickToggleSkillDone={handleChangeStatus}
           />
         )}
 

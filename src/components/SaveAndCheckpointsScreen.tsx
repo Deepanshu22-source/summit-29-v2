@@ -52,9 +52,20 @@ export default function SaveAndCheckpointsScreen({
     try {
       const parsed = JSON.parse(await file.text());
       if (parsed?.v === 3 && parsed.skillStatus) {
-        onReplaceState(parsed as RoadmapSaveState);
+        onReplaceState({
+          v: 3,
+          activeCampId: typeof parsed.activeCampId === 'number' ? parsed.activeCampId : 0,
+          activeSprintId:
+            typeof parsed.activeSprintId === 'string' && parsed.activeSprintId
+              ? parsed.activeSprintId
+              : 'SP-01',
+          skillStatus: parsed.skillStatus || {},
+          skillNotes: parsed.skillNotes || {},
+          campMilestones: parsed.campMilestones || {},
+          sprintStepDone: parsed.sprintStepDone || {},
+        });
         playQuestClearSfx();
-        setMsg('Restored your Summit 29 roadmap progress and checkpoints!');
+        setMsg('Restored your Summit 29 roadmap progress, sprint steps, and checkpoints!');
         return;
       }
       // Support importing ChatGPT v1 Summit29_practice.json

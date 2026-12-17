@@ -1,0 +1,866 @@
+import { CourseSprintPack } from '@/types/roadmap';
+
+export const COURSE_SPRINT_PACKS: CourseSprintPack[] = [
+  // =========================================================================
+  // PART A: PRE-25-JAN AGGRESSIVE 1-BY-1 BLITZ QUEUE (18 DEC 2026 -> 25 JAN 2027)
+  // =========================================================================
+  {
+    id: 'SP-01',
+    orderNumber: '01',
+    tier: 'pre-jan25-blitz',
+    shortName: 'Python Jan 10 Exam Lock',
+    title: 'BLITZ 01: IITM Python Exam Cold Lock (10 Jan 2027 Anchor)',
+    targetWindow: '18 Dec 2026 – 10 Jan 2027 (Daily Morning Anchor)',
+    dailyHours: '5.5 hrs/day Cold Python (0% AI) + 30m Spoken English',
+    whyThisOrder:
+      'Your Python exam is on 10 Jan 2027 and your CGPA is 6.85. Morning hours (5.5h/day) stay locked on cold Python problem-solving while afternoon hours clear BDM (Dec 18–26) and MLF (Dec 27–Jan 8) one-by-one.',
+    completionTarget:
+      'Score S/A on the 10 Jan IITM Python Exam + OPPE completely unaided from a blank file.',
+    oneLectureTeacher: {
+      label: 'UDS 3.0 Phase 1: Complete Python & OOP (+ IITM Python Exam Portal)',
+      expertOrOrg: 'Krish Naik (UDS 3.0) + IITM BS Python',
+      url: 'https://www.krishnaik.in/',
+      note: '1 Single Python Lecture Voice — zero random YouTube tutorial switching.',
+    },
+    bestRevisionDoc: {
+      label: 'Official Python 3 Tutorial & Library Reference (Ch. 1–11)',
+      expertOrOrg: 'Python Core Team (docs.python.org)',
+      url: 'https://docs.python.org/3/tutorial/index.html',
+      note: 'Fast text lookup for string/dict/file methods when stuck.',
+    },
+    bestPracticeArena: {
+      label: 'IITM Python OPPE Mock Sets + Harvard CS50P Problem Sets 0–8',
+      expertOrOrg: 'IITM BS & Prof. David J. Malan (Harvard)',
+      url: 'https://cs50.harvard.edu/python/',
+      note: '25-minute blank-file rule (0% AI) + Day-2 & Day-7 retest on every failed problem.',
+    },
+    steps: [
+      {
+        id: 'SP-01-1',
+        dayWindow: '18 – 21 Dec',
+        title: 'Syntax, Loops, Collections (Lists/Dicts/Sets) & Mutability Traps Cold',
+        deliverable: 'Solve 15 IITM/CS50P collection & string manipulation problems from a blank file (0% AI).',
+      },
+      {
+        id: 'SP-01-2',
+        dayWindow: '22 – 26 Dec',
+        title: 'Functions, Recursion, CSV/JSON File Parsing & Exception Handling',
+        deliverable: 'Write multi-file CSV aggregation & malformed-row parser scripts unaided under a 35-min timer.',
+      },
+      {
+        id: 'SP-01-3',
+        dayWindow: '27 Dec – 01 Jan',
+        title: 'Object-Oriented Python (Classes, Inheritance, Dataclasses) & Traceback Debugging',
+        deliverable: 'Implement class hierarchies & custom methods cold; log every bug in your Mistake Log.',
+      },
+      {
+        id: 'SP-01-4',
+        dayWindow: '02 – 08 Jan',
+        title: '4 Full Timed IITM OPPE + End-Term PYQ Mocks & Day-2/Day-7 Mistake Retests',
+        deliverable: 'Re-solve 100% of previously failed problems cold without looking at old code.',
+      },
+      {
+        id: 'SP-01-5',
+        dayWindow: '09 – 10 Jan',
+        title: '100% Pure Python Exam Lock (Pause All Other Subjects for 48 Hours)',
+        deliverable: 'Execute the 10 Jan 2027 IITM Python Exam calmly and cleanly.',
+      },
+    ],
+    linkedSkillIds: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'S06', 'S07'],
+  },
+  {
+    id: 'SP-02',
+    orderNumber: '02',
+    tier: 'pre-jan25-blitz',
+    shortName: '1. IITM BDM Finish',
+    title: 'BLITZ 02: IITM BDM 100% Pre-Clear (1st College Subject Off Your Head)',
+    targetWindow: '18 Dec – 26 Dec 2026 (9-Day Afternoon Solo Slot)',
+    dailyHours: '3 hrs/day Afternoon Slot (Alongside Morning Python Lock)',
+    whyThisOrder:
+      'You already completed ~80% of BDM. Finishing the remaining 20% + revision in 9 days completely removes 1 of your 4 Jan-term subjects before January even starts!',
+    completionTarget:
+      '100% of BDM lectures & ratio sheets revised + real business dataset target locked for your BDM Project.',
+    oneLectureTeacher: {
+      label: 'IITM BS Business Data Management (Official 12-Week Lectures)',
+      expertOrOrg: 'IIT Madras BS Faculty',
+      url: 'https://study.iitm.ac.in/',
+      note: 'Watch ONLY IITM BDM lectures — zero external Excel/business courses.',
+    },
+    bestRevisionDoc: {
+      label: 'Google Sheets Pivot Tables & Formula Quick Reference',
+      expertOrOrg: 'Google Docs Editors Help',
+      url: 'https://support.google.com/docs/topic/9054603',
+      note: 'Quick formula lookup for BDM assignments.',
+    },
+    bestPracticeArena: {
+      label: 'IITM BDM Quiz 1 / Quiz 2 / End-Term PYQs & Primary-Data Project Plan',
+      expertOrOrg: 'IIT Madras BS Portal',
+      url: 'https://study.iitm.ac.in/',
+      note: 'Solve past BDM numerical/case questions & finalize your local business data source.',
+    },
+    steps: [
+      {
+        id: 'SP-02-1',
+        dayWindow: '18 – 20 Dec',
+        title: 'Finish All Remaining Unwatched IITM BDM Lectures (1.25x–1.5x)',
+        deliverable: 'Zero unwatched BDM lecture videos remaining; 1-page formula & KPI denominator sheet written.',
+      },
+      {
+        id: 'SP-02-2',
+        dayWindow: '21 – 22 Dec',
+        title: 'Financial Statements, Operational Ratios, Pareto & Pivot Table Drills',
+        deliverable: 'Reproduce working capital, inventory turnover, and margin breakdowns cleanly in Sheets.',
+      },
+      {
+        id: 'SP-02-3',
+        dayWindow: '23 – 24 Dec',
+        title: 'Solve 2 Full IITM BDM Quiz-1 & Quiz-2 PYQ Papers Timed',
+        deliverable: 'Score 80%+ on past BDM papers and note weak calculation traps.',
+      },
+      {
+        id: 'SP-02-4',
+        dayWindow: '25 – 26 Dec',
+        title: 'Lock Real Business Shop/Firm & Data Columns for Your BDM Project',
+        deliverable: '1-page BDM Project Charter ready so data collection takes minimal effort once term opens.',
+      },
+    ],
+    linkedSkillIds: ['T12', 'S10', 'S12'],
+  },
+  {
+    id: 'SP-03',
+    orderNumber: '03',
+    tier: 'pre-jan25-blitz',
+    shortName: '2. IITM MLF Blitz',
+    title: 'BLITZ 03: IITM Machine Learning Foundations (MLF) Fast-Track',
+    targetWindow: '27 Dec 2026 – 08 Jan 2027 (13-Day Afternoon Solo Slot)',
+    dailyHours: '3.5 hrs/day Afternoon Slot (Pause 9–10 Jan for Python Exam)',
+    whyThisOrder:
+      'Your Linear Algebra (8/10), Calculus (7/10), and Prob/Stats (8/10) are already strong. That makes MLF your fastest technical win BEFORE 10 Jan without overloading coding memory.',
+    completionTarget:
+      'Clear IITM MLF Weeks 1–8 (~70% of the entire course — Quiz 1 + Quiz 2 syllabus!) before your Python exam.',
+    oneLectureTeacher: {
+      label: 'IITM BS MLF Lectures + UDS 3.0 Phase 1 Math/Stats Sync',
+      expertOrOrg: 'IIT Madras MLF Faculty & Krish Naik (UDS 3.0)',
+      url: 'https://study.iitm.ac.in/',
+      note: 'Follow IITM MLF week order for grades; sync UDS 3.0 stats sessions where helpful.',
+    },
+    bestRevisionDoc: {
+      label: 'Essence of Linear Algebra & Calculus + OpenIntro Statistics',
+      expertOrOrg: 'Grant Sanderson (3Blue1Brown) & Duke OpenIntro',
+      url: 'https://www.3blue1brown.com/topics/linear-algebra',
+      note: '15-minute visual geometric revision of eigenvalues, projections & gradients.',
+    },
+    bestPracticeArena: {
+      label: 'IITM MLF Graded Assignment Archives & Quiz 1 / Quiz 2 PYQs',
+      expertOrOrg: 'IIT Madras MLF Portal',
+      url: 'https://study.iitm.ac.in/',
+      note: 'Hand-solve matrix, gradient, and probability problems under exam timing.',
+    },
+    steps: [
+      {
+        id: 'SP-03-1',
+        dayWindow: '27 – 30 Dec',
+        title: 'MLF Weeks 1–3: Vectors, Rank, Projections, Least Squares, Eigenvalues & SVD',
+        deliverable: 'Complete Weeks 1–3 problem sets by hand + verify shapes in 10 lines of Python.',
+      },
+      {
+        id: 'SP-03-2',
+        dayWindow: '31 Dec – 03 Jan',
+        title: 'MLF Weeks 4–6: Multivariable Calculus, Gradients, Jacobians, Hessians & Convexity',
+        deliverable: 'Derive linear/logistic loss gradients by hand and trace gradient descent step sizes.',
+      },
+      {
+        id: 'SP-03-3',
+        dayWindow: '04 – 06 Jan',
+        title: 'MLF Weeks 7–8: Conditional Probability, Bayes, Distributions & Maximum Likelihood (MLE)',
+        deliverable: 'Solve MLE & Bayesian posterior derivations from IITM MLF practice sheets.',
+      },
+      {
+        id: 'SP-03-4',
+        dayWindow: '07 – 08 Jan',
+        title: 'Solve 2 Timed IITM MLF Quiz-1 & Quiz-2 PYQ Papers (Then Lock 100% Python for Jan 9–10!)',
+        deliverable: 'Quiz 1 + Quiz 2 MLF syllabus banked in your notebook before the term starts.',
+      },
+    ],
+    linkedSkillIds: ['T14', 'T15', 'T16'],
+  },
+  {
+    id: 'SP-04',
+    orderNumber: '04',
+    tier: 'pre-jan25-blitz',
+    shortName: '3. IITM DBMS Solo Blitz',
+    title: 'BLITZ 04: IITM DBMS 8-Day Full Solo Crusher (Weeks 1–10 + Complete SQL)',
+    targetWindow: '11 Jan – 18 Jan 2027 (8 Straight Days Post-Python Exam)',
+    dailyHours: '9–10 hrs/day (100% SINGLE-SUBJECT LOCK ON DBMS)',
+    whyThisOrder:
+      'Right after your 10 Jan Python exam, you have 15 golden days before 25 Jan. Dedicating Days 1–8 (75+ focused hours) EXCLUSIVELY to DBMS clears Quiz 1, Quiz 2, AND the PostgreSQL OPPE in one unbroken streak!',
+    completionTarget:
+      'Complete IITM DBMS Weeks 1–10 + solve 60+ cold PostgreSQL queries + Python DB-API connectivity.',
+    oneLectureTeacher: {
+      label: 'IITM BS Database Management Systems (Complete 12-Week Course)',
+      expertOrOrg: 'IIT Madras BS DBMS Faculty',
+      url: 'https://study.iitm.ac.in/',
+      note: '1 Single SQL & Database Lecture Source from ER modeling to B+ Trees.',
+    },
+    bestRevisionDoc: {
+      label: 'Use The Index, Luke! (Markus Winand) + Official PostgreSQL Tutorial',
+      expertOrOrg: 'Markus Winand & PostgreSQL Global Dev Group',
+      url: 'https://use-the-index-luke.com/',
+      note: 'World’s #1 visual SQL indexing & query execution guide.',
+    },
+    bestPracticeArena: {
+      label: 'PostgreSQL Exercises (pgexercises.com) + LeetCode Top SQL 50',
+      expertOrOrg: 'Alisdair Owens (PGExercises) & LeetCode',
+      url: 'https://pgexercises.com/',
+      note: 'Write every SQL query cold — directly prepares you for IITM DBMS OPPE & interviews.',
+    },
+    steps: [
+      {
+        id: 'SP-04-1',
+        dayWindow: '11 – 12 Jan',
+        title: 'DBMS Weeks 1–3: Relational Model, Relational Algebra, ER Diagrams & 1NF→BCNF',
+        deliverable: 'Normalize 4 messy schemas to 3NF/BCNF and solve Quiz-1 relational algebra PYQs.',
+      },
+      {
+        id: 'SP-04-2',
+        dayWindow: '13 – 14 Jan',
+        title: 'DBMS Weeks 4–5: Complete SQL Joins, Aggregations (`GROUP BY`/`HAVING`), Subqueries & NULL Traps',
+        deliverable: 'Complete all Basic, Joins, Aggregation & Subquery categories on PGExercises cold.',
+      },
+      {
+        id: 'SP-04-3',
+        dayWindow: '15 Jan',
+        title: 'DBMS Week 6: CTEs (`WITH`), Views, Triggers & Analytical Window Functions',
+        deliverable: 'Solve 15 ranking, rolling-window, and cohort SQL queries (`ROW_NUMBER`, `RANK`, `LAG`).',
+      },
+      {
+        id: 'SP-04-4',
+        dayWindow: '16 Jan',
+        title: 'DBMS Weeks 7–8: Python `psycopg` DB-API Connectivity & Parameterized Queries',
+        deliverable: 'Write a clean Python + PostgreSQL CLI script executing parameterized transactions (IITM OPPE pattern!).',
+      },
+      {
+        id: 'SP-04-5',
+        dayWindow: '17 Jan',
+        title: 'DBMS Weeks 9–10: Transactions, ACID, Concurrency Serializability & B+ Tree Indexing',
+        deliverable: 'Read Markus Winand Ch. 1–3 + run `EXPLAIN ANALYZE` on a local Postgres table.',
+      },
+      {
+        id: 'SP-04-6',
+        dayWindow: '18 Jan',
+        title: 'DBMS Boss Day: Timed IITM Quiz-1 + Quiz-2 PYQ Papers + Cold Python-SQL OPPE Mock',
+        deliverable: '75%+ of IITM DBMS banked before moving cleanly to MAD 1 tomorrow.',
+      },
+    ],
+    linkedSkillIds: ['T09', 'T10', 'T11', 'T31'],
+  },
+  {
+    id: 'SP-05',
+    orderNumber: '05',
+    tier: 'pre-jan25-blitz',
+    shortName: '4. IITM MAD 1 Solo Blitz',
+    title: 'BLITZ 05: IITM MAD I 7-Day Full Solo Crusher (Flask + SQLAlchemy + Project Repo)',
+    targetWindow: '19 Jan – 25 Jan 2027 (7 Straight Days Before Term Ramp-Up)',
+    dailyHours: '9–10 hrs/day (100% SINGLE-SUBJECT LOCK ON MAD I)',
+    whyThisOrder:
+      'Doing MAD I RIGHT AFTER DBMS is a superpower: SQL schemas, foreign keys, and queries are fresh in your brain, so Flask-SQLAlchemy and building your MAD I Project skeleton become 2x faster!',
+    completionTarget:
+      'Clear IITM MAD I Weeks 1–8 + push a working multi-role Flask + SQLite/SQLAlchemy CRUD app skeleton for your MAD I Project by 25 Jan.',
+    oneLectureTeacher: {
+      label: 'IITM BS Modern Application Development I (Complete MAD I Lectures)',
+      expertOrOrg: 'IIT Madras BS MAD I Faculty',
+      url: 'https://study.iitm.ac.in/',
+      note: '1 Single Lecture Source matching IITM’s exact Flask + Jinja2 + SQLAlchemy rubric.',
+    },
+    bestRevisionDoc: {
+      label: 'Official Flask Tutorial + Flask-SQLAlchemy Quickstart + MDN HTTP',
+      expertOrOrg: 'Pallets Team (Armin Ronacher) & Mozilla MDN',
+      url: 'https://flask.palletsprojects.com/en/stable/tutorial/',
+      note: 'Clean folder layout, blueprints, forms, and HTTP status code lookup.',
+    },
+    bestPracticeArena: {
+      label: 'Bootstrap Your Graded IITM MAD I Multi-Role Flask App Repository',
+      expertOrOrg: 'IIT Madras MAD I Project Specification',
+      url: 'https://study.iitm.ac.in/',
+      note: 'Every hour spent coding here directly completes your graded MAD I term project!',
+    },
+    steps: [
+      {
+        id: 'SP-05-1',
+        dayWindow: '19 Jan',
+        title: 'MAD I Weeks 1–2: HTML5 Forms, CSS/Bootstrap Grids & HTTP Request/Response Inspection',
+        deliverable: 'Build 3 clean responsive HTML form pages and inspect headers/status codes in DevTools.',
+      },
+      {
+        id: 'SP-05-2',
+        dayWindow: '20 – 21 Jan',
+        title: 'MAD I Weeks 3–4: Python Flask App Structure, Dynamic Routes & Jinja2 Template Inheritance',
+        deliverable: 'Wire `base.html`, `GET`/`POST` form submission, flash messages, and dynamic Jinja loops.',
+      },
+      {
+        id: 'SP-05-3',
+        dayWindow: '22 – 23 Jan',
+        title: 'MAD I Weeks 5–6: SQLite + `Flask-SQLAlchemy` ORM Models, Relationships & Queries',
+        deliverable: 'Create `User` + relational tables in SQLAlchemy and perform full Create/Read/Update/Delete.',
+      },
+      {
+        id: 'SP-05-4',
+        dayWindow: '24 Jan',
+        title: 'MAD I Weeks 7–8: `Flask-RESTful` JSON APIs, Input Validation & Proper HTTP Status Codes',
+        deliverable: 'Expose clean JSON CRUD endpoints tested via `curl` / Postman.',
+      },
+      {
+        id: 'SP-05-5',
+        dayWindow: '25 Jan',
+        title: 'MAD I Boss Day: Admin/User Session Login + Commit Working MAD I Project Skeleton to Git',
+        deliverable: 'All 4 Jan-term courses pre-crushed before 25 Jan! Enter term 5 weeks ahead of the batch.',
+      },
+    ],
+    linkedSkillIds: ['T13', 'T08', 'S11'],
+  },
+
+  // =========================================================================
+  // PART B: FULL 2027–2029 SOLO COURSE SPRINTS (LOCK ANY 1 COURSE START -> FINISH)
+  // =========================================================================
+  {
+    id: 'SP-06',
+    orderNumber: '06',
+    tier: 'solo-course-sprint',
+    shortName: 'Linux, Git & Diff Auditing',
+    title: 'SPRINT 06: Developer Tooling, Git, Linux CLI & IITM System Commands',
+    targetWindow: '10–14 Day Solo Course Sprint (Syncs with IITM System Commands)',
+    dailyHours: '3–4 hrs/day Solo Technical Block',
+    whyThisOrder:
+      'Turns you from a notebook student into a real software engineer comfortable with Linux servers, SSH, Bash pipelines, Git rebasing, and auditing AI diffs.',
+    completionTarget:
+      'Complete MIT Missing Semester + OverTheWire Bandit Levels 0–20 + clean Git PR workflow.',
+    oneLectureTeacher: {
+      label: 'MIT Missing Semester of Your CS Education (2026 Edition)',
+      expertOrOrg: 'MIT CSAIL Faculty (Anish Athalye & Jon Gjengset)',
+      url: 'https://missing.csail.mit.edu/',
+      note: '1 Single World-Class Lecture Source for Shell, Git, Debugging & Agentic Tooling.',
+    },
+    bestRevisionDoc: {
+      label: 'Pro Git Book (Scott Chacon) + The Linux Command Line (William Shotts)',
+      expertOrOrg: 'Scott Chacon & William Shotts',
+      url: 'https://linuxcommand.org/tlcl.php',
+      note: 'Two legendary free books for instant command & Git internals lookup.',
+    },
+    bestPracticeArena: {
+      label: 'OverTheWire: Bandit (SSH Linux Game) + Learn Git Branching',
+      expertOrOrg: 'OverTheWire & Peter Cottle',
+      url: 'https://overthewire.org/wargames/bandit/',
+      note: 'Solve Levels 0–20 via real SSH terminal commands.',
+    },
+    steps: [
+      {
+        id: 'SP-06-1',
+        dayWindow: 'Part 1',
+        title: 'Shell Navigation, Pipes, Redirection, `grep`/`awk`/`jq` & Process Control',
+        deliverable: 'Clear OverTheWire Bandit Levels 0–15 + write a log-parsing Bash script.',
+      },
+      {
+        id: 'SP-06-2',
+        dayWindow: 'Part 2',
+        title: 'Git Branching, Rebasing, Conflict Resolution & `git bisect`',
+        deliverable: 'Clear all Main & Remote levels on Learn Git Branching.',
+      },
+      {
+        id: 'SP-06-3',
+        dayWindow: 'Part 3',
+        title: 'Line-by-Line Code Review & Auditing AI-Generated Pull Requests',
+        deliverable: 'Apply Google’s Code Review checklist across every personal repo commit.',
+      },
+    ],
+    linkedSkillIds: ['T08', 'T24', 'T30'],
+  },
+  {
+    id: 'SP-07',
+    orderNumber: '07',
+    tier: 'solo-course-sprint',
+    shortName: 'NumPy, Pandas & EDA (UDS 3.0)',
+    title: 'SPRINT 07: Complete Data Analysis & Wrangling (UDS 3.0 Phase 2 + IITM TDS)',
+    targetWindow: '10–12 Day Solo Course Sprint (May 2027 Window)',
+    dailyHours: '4 hrs/day Solo Technical Block',
+    whyThisOrder:
+      'Clears your Krish Naik UDS 3.0 Phase 2 backlog in one focused sprint and prepares your data-cleaning muscle for ML & IITM TDS.',
+    completionTarget:
+      'Master vectorized NumPy, dirty-dataset Pandas reconciliation, and publish 2 audited EDA repos.',
+    oneLectureTeacher: {
+      label: 'UDS 3.0 Phase 2: Complete NumPy, Pandas, EDA & Data Cleaning',
+      expertOrOrg: 'Krish Naik (UDS 3.0)',
+      url: 'https://www.krishnaik.in/',
+      note: '1 Single Data Wrangling Teacher from start to finish.',
+    },
+    bestRevisionDoc: {
+      label: 'Python for Data Analysis (Free 3rd Web Edition — Ch. 4–10)',
+      expertOrOrg: 'Wes McKinney (Creator of Pandas)',
+      url: 'https://wesmckinney.com/book/',
+      note: 'Read directly from the creator of Pandas.',
+    },
+    bestPracticeArena: {
+      label: '100 NumPy Exercises (rougier/numpy-100) + Kaggle Data Cleaning Labs',
+      expertOrOrg: 'Nicolas Rougier & Kaggle Learn',
+      url: 'https://github.com/rougier/numpy-100',
+      note: 'Hands-on array broadcasting and dirty-CSV cleaning drills.',
+    },
+    steps: [
+      {
+        id: 'SP-07-1',
+        dayWindow: 'Part 1',
+        title: 'Vectorized NumPy, Shapes, Broadcasting & Floating-Point Precision',
+        deliverable: 'Solve 50 exercises in `numpy-100` without Python `for` loops.',
+      },
+      {
+        id: 'SP-07-2',
+        dayWindow: 'Part 2',
+        title: 'Pandas Joins, GroupBy, Time-Series, Missing Values & Schema Validation',
+        deliverable: 'Reconcile two conflicting multi-table CSV exports with automated checks.',
+      },
+      {
+        id: 'SP-07-3',
+        dayWindow: 'Part 3',
+        title: 'Honest Exploratory Data Analysis (EDA) & Anomaly Reporting',
+        deliverable: 'Publish 1 reproducible EDA repository with explicit denominators and outlier audit.',
+      },
+    ],
+    linkedSkillIds: ['T17', 'T18', 'T19'],
+  },
+  {
+    id: 'SP-08',
+    orderNumber: '08',
+    tier: 'solo-course-sprint',
+    shortName: 'Production FastAPI & pytest',
+    title: 'SPRINT 08: Production Python Backend (FastAPI, Async HTTP, `pytest` & OWASP Security)',
+    targetWindow: '14-Day Solo Course Sprint (May–Jul 2027 • Upgrades MAD I → Industry Bar)',
+    dailyHours: '4–5 hrs/day Solo Technical Block',
+    whyThisOrder:
+      'Upgrades your college Flask knowledge into production-grade async FastAPI + PostgreSQL + pytest — the #1 stack for paid AI/Backend internships in 2027–2029.',
+    completionTarget:
+      'Deploy 1 live FastAPI + PostgreSQL + JWT/RBAC service with 85%+ `pytest` coverage & pitch for first ₹10k–25k/mo internship.',
+    oneLectureTeacher: {
+      label: 'Official FastAPI Complete Tutorial & User Guide',
+      expertOrOrg: 'Sebastián Ramírez (tiangolo — Creator of FastAPI)',
+      url: 'https://fastapi.tiangolo.com/tutorial/',
+      note: 'Learn directly from the creator of FastAPI — zero filler.',
+    },
+    bestRevisionDoc: {
+      label: 'Pydantic v2 Docs + pytest Docs + OWASP API Security Top 10',
+      expertOrOrg: 'Samuel Colvin, pytest Team & OWASP',
+      url: 'https://owasp.org/www-project-api-security/',
+      note: 'Authoritative validation, testing, and security references.',
+    },
+    bestPracticeArena: {
+      label: 'Ship Live FastAPI + Postgres + pytest Service + 90-Second Demo Pitch',
+      expertOrOrg: 'Production Portfolio Build',
+      url: 'https://fastapi.tiangolo.com/tutorial/testing/',
+      note: 'Include cross-user IDOR security tests and retry-safe `httpx` client.',
+    },
+    steps: [
+      {
+        id: 'SP-08-1',
+        dayWindow: 'Part 1',
+        title: 'FastAPI Routing, Pydantic v2 Schemas, Dependency Injection & Postgres CRUD',
+        deliverable: 'Build typed REST endpoints backed by PostgreSQL with clean HTTP status codes.',
+      },
+      {
+        id: 'SP-08-2',
+        dayWindow: 'Part 2',
+        title: 'Async `httpx`, Timeouts, Exponential Backoff, Rate Limits & Idempotency Keys',
+        deliverable: 'Handle simulated 429/503 failures and duplicate webhook retries safely.',
+      },
+      {
+        id: 'SP-08-3',
+        dayWindow: 'Part 3',
+        title: 'OAuth2/JWT Auth, RBAC (IDOR Prevention) & Automated `pytest` Suite in Git',
+        deliverable: 'Green `pytest` suite proving auth boundaries + live deployed URL ready for resumes.',
+      },
+    ],
+    linkedSkillIds: ['T20', 'T21', 'T22', 'T23', 'S15', 'S17', 'S18'],
+  },
+  {
+    id: 'SP-09',
+    orderNumber: '09',
+    tier: 'solo-course-sprint',
+    shortName: 'Python DSA (PDSA + NeetCode)',
+    title: 'SPRINT 09: Complete DSA in Python (IITM PDSA + NeetCode 150)',
+    targetWindow: '30-Day Core Sprint + Daily 1-Problem Habit (Syncs with IITM PDSA)',
+    dailyHours: '2–3 hrs/day Cold 0%-AI Problem Solving',
+    whyThisOrder:
+      'Non-negotiable OA & interview gate for ₹25–35+ LPA product/AI roles in India — and directly gets you an S/A grade in IITM PDSA.',
+    completionTarget:
+      'Complete all 150 NeetCode patterns in Python cold (expanding to 250+ by 2029) with Day-2/Day-7 retests.',
+    oneLectureTeacher: {
+      label: 'NeetCode 150 Complete Python DSA Curriculum (+ IITM PDSA Lectures)',
+      expertOrOrg: 'Navdeep Singh (NeetCode — #1 Python DSA Teacher)',
+      url: 'https://neetcode.io/roadmap',
+      note: '100% Python DSA start-to-finish — never switch to C++ or Java playlists.',
+    },
+    bestRevisionDoc: {
+      label: 'VisuAlgo Interactive Animations + MIT 6.006 Algorithm Notes',
+      expertOrOrg: 'Dr. Steven Halim (NUS) & MIT OCW',
+      url: 'https://visualgo.net/en',
+      note: 'Visual pointer/graph state verification & DP SRTBOT framework.',
+    },
+    bestPracticeArena: {
+      label: 'NeetCode 150 Practice Tracker + Striver DP Sheet on LeetCode',
+      expertOrOrg: 'NeetCode & LeetCode',
+      url: 'https://neetcode.io/practice',
+      note: 'Strict 25-minute blank-editor rule before reading any hint.',
+    },
+    steps: [
+      {
+        id: 'SP-09-1',
+        dayWindow: 'Stage 1',
+        title: 'Complexity, Arrays/Hashing, Two Pointers, Sliding Window & Stack (40 Problems)',
+        deliverable: 'Solve 40 linear pattern problems cold stating Big-O time & space first.',
+      },
+      {
+        id: 'SP-09-2',
+        dayWindow: 'Stage 2',
+        title: 'Binary Search, Linked Lists, Trees, Tries & Heap/Priority Queue (45 Problems)',
+        deliverable: 'Master recursion invariants, `heapq`, and pointer manipulation unaided.',
+      },
+      {
+        id: 'SP-09-3',
+        dayWindow: 'Stage 3',
+        title: 'Graphs (BFS, DFS, Topo Sort, Dijkstra, Union-Find) & Backtracking (35 Problems)',
+        deliverable: 'Clear IITM PDSA graph weeks & NeetCode Graph set cold.',
+      },
+      {
+        id: 'SP-09-4',
+        dayWindow: 'Stage 4',
+        title: '1D/2D Dynamic Programming & Greedy (30+ Problems + Timed 45-Min Mocks)',
+        deliverable: 'Write state & recurrence on paper before coding every DP problem.',
+      },
+    ],
+    linkedSkillIds: ['T25', 'T26', 'T27', 'T28', 'T29', 'T64'],
+  },
+  {
+    id: 'SP-10',
+    orderNumber: '10',
+    tier: 'solo-course-sprint',
+    shortName: 'Classical ML (MLT/MLP + UDS 3)',
+    title: 'SPRINT 10: Complete Classical Machine Learning (UDS 3.0 Phase 3 + IITM MLT & MLP)',
+    targetWindow: '21-Day Solo Course Sprint (Syncs with IITM MLT & MLP)',
+    dailyHours: '4–5 hrs/day Solo Course Lock',
+    whyThisOrder:
+      'One unified sprint clears Krish Naik UDS 3.0 Phase 3 AND both IITM MLT + MLP courses without watching two separate ML playlists.',
+    completionTarget:
+      'Master leakage-free ML pipelines, XGBoost/LightGBM, calibration, and ship 1 end-to-end tabular ML benchmark.',
+    oneLectureTeacher: {
+      label: 'UDS 3.0 Phase 3: Complete Machine Learning (+ IITM MLT Derivations)',
+      expertOrOrg: 'Krish Naik (UDS 3.0)',
+      url: 'https://www.krishnaik.in/',
+      note: '1 Single Classical ML Teacher from Linear Regression to XGBoost & PCA.',
+    },
+    bestRevisionDoc: {
+      label: 'An Introduction to Statistical Learning with Python (ISLP Free Stanford Book)',
+      expertOrOrg: 'Trevor Hastie, Robert Tibshirani & Gareth James (Stanford)',
+      url: 'https://www.statlearning.com/',
+      note: 'World’s #1 free ML textbook + scikit-learn User Guide (Ch. 3 & 6).',
+    },
+    bestPracticeArena: {
+      label: 'IITM MLP Capstone + End-to-End Leakage-Free `scikit-learn` / `XGBoost` Pipeline',
+      expertOrOrg: 'scikit-learn / XGBoost Labs',
+      url: 'https://scikit-learn.org/stable/common_pitfalls.html',
+      note: 'Build `ColumnTransformer` + `GroupKFold`/temporal CV + threshold cost analysis.',
+    },
+    steps: [
+      {
+        id: 'SP-10-1',
+        dayWindow: 'Part 1',
+        title: 'Problem Framing, Baselines, Linear/Logistic Regression & Regularization From Scratch',
+        deliverable: 'Implement regularized regression in NumPy and compare with `scikit-learn`.',
+      },
+      {
+        id: 'SP-10-2',
+        dayWindow: 'Part 2',
+        title: 'Trees, Random Forests, Gradient Boosting (`XGBoost`/`LightGBM`/`CatBoost`) & Unsupervised PCA/Clustering',
+        deliverable: 'Train & interpret GBDT feature errors on real tabular slices.',
+      },
+      {
+        id: 'SP-10-3',
+        dayWindow: 'Part 3',
+        title: 'Leakage-Free `Pipeline`s, `GroupKFold`/Temporal Splits, PR-AUC & Probability Calibration',
+        deliverable: 'Ship complete IITM MLP / UDS 3.0 ML project with business-cost threshold report.',
+      },
+    ],
+    linkedSkillIds: ['T33', 'T34', 'T35', 'T36', 'T37'],
+  },
+  {
+    id: 'SP-11',
+    orderNumber: '11',
+    tier: 'solo-course-sprint',
+    shortName: 'Next.js UI & Spec-Driven AI',
+    title: 'SPRINT 11: Full-Stack AI Product UI (TypeScript/Next.js) & Spec-Driven Agentic Coding',
+    targetWindow: '10-Day Solo Sprint',
+    dailyHours: '4 hrs/day Solo Build Lock',
+    whyThisOrder:
+      'Lets you ship crisp, streaming web interfaces for your AI backends and orchestrate coding agents safely via specs & tests instead of blind vibe-coding.',
+    completionTarget:
+      'Build a streaming Next.js + TypeScript frontend connected to your Python FastAPI backend.',
+    oneLectureTeacher: {
+      label: 'Official Next.js App Router Learn Course + MIT Agentic Coding Lecture',
+      expertOrOrg: 'Vercel Engineering Team & MIT CSAIL',
+      url: 'https://nextjs.org/learn',
+      note: 'Official interactive creator course — skip 40-hour outdated frontend bootcamps.',
+    },
+    bestRevisionDoc: {
+      label: 'React.dev Official Quick Start + TypeScript Handbook',
+      expertOrOrg: 'React Core Team & Microsoft TypeScript',
+      url: 'https://react.dev/learn',
+      note: 'Fast reference for state, hooks, and strict TypeScript types.',
+    },
+    bestPracticeArena: {
+      label: 'Ship Streaming SSE Chat/Citation Dashboard for Your FastAPI Backend',
+      expertOrOrg: 'Full-Stack Portfolio Lab',
+      url: 'https://nextjs.org/learn/dashboard-app',
+      note: 'Write 1-page spec + failing tests FIRST before using any AI coding assistant.',
+    },
+    steps: [
+      {
+        id: 'SP-11-1',
+        dayWindow: 'Part 1',
+        title: 'TypeScript Interfaces, React State/Hooks & Next.js App Router Foundations',
+        deliverable: 'Complete Next.js Official Learn App Router chapters.',
+      },
+      {
+        id: 'SP-11-2',
+        dayWindow: 'Part 2',
+        title: 'Streaming SSE Responses, Loading/Error Boundaries & FastAPI Integration',
+        deliverable: 'Connect Next.js UI cleanly to a live Python FastAPI endpoint.',
+      },
+      {
+        id: 'SP-11-3',
+        dayWindow: 'Part 3',
+        title: 'Spec-Driven AI Coding & Navigating Large Open-Source Codebases',
+        deliverable: 'Land 1 real bugfix or feature in an unfamiliar multi-module repo.',
+      },
+    ],
+    linkedSkillIds: ['T38', 'T39', 'T40', 'S35'],
+  },
+  {
+    id: 'SP-12',
+    orderNumber: '12',
+    tier: 'solo-course-sprint',
+    shortName: 'Deep Learning & Transformers',
+    title: 'SPRINT 12: Complete Deep Learning, PyTorch, CV, NLP & Transformers (UDS 3.0 + Karpathy)',
+    targetWindow: '24-Day Solo Course Sprint',
+    dailyHours: '4–5 hrs/day Deep Focus Lock',
+    whyThisOrder:
+      'Builds true first-principles understanding of neural nets, autograd, tokenization, and self-attention so you understand how LLMs work internally.',
+    completionTarget:
+      'Finish UDS 3.0 Phases 4–5 lectures + code Andrej Karpathy’s `micrograd`, `minbpe`, and `nanoGPT` from scratch in PyTorch.',
+    oneLectureTeacher: {
+      label: 'UDS 3.0 Phases 4 & 5: Complete Deep Learning, PyTorch, CV, NLP & Transformers',
+      expertOrOrg: 'Krish Naik (UDS 3.0)',
+      url: 'https://www.krishnaik.in/',
+      note: '1 Single Structured Deep Learning Lecture Track.',
+    },
+    bestRevisionDoc: {
+      label: 'Andrej Karpathy "A Recipe for Training Neural Nets" + Jay Alammar "Illustrated Transformer"',
+      expertOrOrg: 'Andrej Karpathy (OpenAI Co-Founder) & Jay Alammar',
+      url: 'https://karpathy.github.io/2019/04/25/recipe/',
+      note: 'World’s best written guides on debugging training runs and attention geometry.',
+    },
+    bestPracticeArena: {
+      label: 'Andrej Karpathy `micrograd` + `minbpe` + `nanoGPT` From-Scratch PyTorch Labs',
+      expertOrOrg: 'Andrej Karpathy (GitHub Labs)',
+      url: 'https://github.com/karpathy/nanoGPT',
+      note: 'Implement backprop, BPE tokenizer, and multi-head causal self-attention cold.',
+    },
+    steps: [
+      {
+        id: 'SP-12-1',
+        dayWindow: 'Part 1',
+        title: 'Backprop From Scratch (`micrograd`) & Complete PyTorch Training Loop (`BF16`, Checkpoints)',
+        deliverable: 'Verify analytic gradients vs `torch.autograd` and overfit a 1-batch sanity check.',
+      },
+      {
+        id: 'SP-12-2',
+        dayWindow: 'Part 2',
+        title: 'CNNs/Vision Transfer Learning, BPE Tokenization (`minbpe`) & Dense Embeddings',
+        deliverable: 'Fine-tune a pretrained vision/text backbone and inspect worst failure slices.',
+      },
+      {
+        id: 'SP-12-3',
+        dayWindow: 'Part 3',
+        title: 'Multi-Head Self-Attention From Scratch (`nanoGPT`) & Multimodal OCR/ASR Pipelines',
+        deliverable: 'Code causal masked self-attention shapes `(B, H, T, D)` cold in PyTorch.',
+      },
+    ],
+    linkedSkillIds: ['T41', 'T42', 'T43', 'T44', 'T45', 'T46', 'T47'],
+  },
+  {
+    id: 'SP-13',
+    orderNumber: '13',
+    tier: 'solo-course-sprint',
+    shortName: 'RAG, Evals, LangGraph & MCP',
+    title: 'SPRINT 13: Production GenAI, Hybrid RAG, AI Evals, `LangGraph` & `MCP` (UDS 3.0 Phases 5–6)',
+    targetWindow: '25-Day Flagship AI Engineering Sprint',
+    dailyHours: '5 hrs/day Solo Build & Eval Lock',
+    whyThisOrder:
+      'This is the #1 hiring differentiator for 2027–2030 AI Engineers: hybrid retrieval, automated evals-in-CI, stateful LangGraph agents, MCP servers, and prompt-injection defense.',
+    completionTarget:
+      'Ship your Flagship Citation-Grounded Agentic AI System with real users, a 100-case Eval harness in CI, and an MCP server.',
+    oneLectureTeacher: {
+      label: 'UDS 3.0 Phases 5 & 6: Complete GenAI, Vector DBs, RAG, LangGraph & MCP',
+      expertOrOrg: 'Krish Naik (UDS 3.0)',
+      url: 'https://www.krishnaik.in/',
+      note: '1 Single Teacher covering RAG, Vector DBs, LangGraph & MCP end-to-end.',
+    },
+    bestRevisionDoc: {
+      label: 'Anthropic "Building Effective Agents" + Official MCP Spec + Hamel Husain LLM Evals',
+      expertOrOrg: 'Anthropic Engineering & Hamel Husain',
+      url: 'https://www.anthropic.com/engineering/building-effective-agents',
+      note: 'Industry-defining architecture & evaluation guides.',
+    },
+    bestPracticeArena: {
+      label: 'LangGraph Docs + Official MCP Python SDK + OWASP LLM Red-Teaming',
+      expertOrOrg: 'LangChain / MCP Official / Promptfoo',
+      url: 'https://modelcontextprotocol.io/quickstart/server',
+      note: 'Build, evaluate, red-team, and deploy with 20–50+ real student/peer users.',
+    },
+    steps: [
+      {
+        id: 'SP-13-1',
+        dayWindow: 'Part 1',
+        title: 'Structured JSON Outputs, Hybrid Search (`BM25` + Vector + Reranker) & Citation Abstention',
+        deliverable: 'Benchmark `Recall@5` and hallucination abstention on unanswerable queries.',
+      },
+      {
+        id: 'SP-13-2',
+        dayWindow: 'Part 2',
+        title: '100-Case Golden Eval Harness in CI + Stateful `LangGraph` Multi-Step Agent + `MCP` Server',
+        deliverable: 'Wire bounded retries, human-in-the-loop approval gates, and typed MCP tools.',
+      },
+      {
+        id: 'SP-13-3',
+        dayWindow: 'Part 3',
+        title: 'Indirect Prompt-Injection Defense, Sandboxing & Live Flagship User Launch',
+        deliverable: 'Publish live app + public benchmark report (accuracy, `p95` latency, ₹/1k queries).',
+      },
+    ],
+    linkedSkillIds: ['T48', 'T49', 'T50', 'T51', 'T52', 'T53', 'T54', 'T55'],
+  },
+  {
+    id: 'SP-14',
+    orderNumber: '14',
+    tier: 'solo-course-sprint',
+    shortName: 'LoRA, vLLM, MLOps & SysDesign',
+    title: 'SPRINT 14: Post-Training (`LoRA`), `vLLM` Serving, MLOps (`Docker`/`AWS`/`PySpark`) & System Design',
+    targetWindow: '28-Day Production Systems Sprint (UDS 3.0 Phases 7–8 + DeepLearning.AI)',
+    dailyHours: '4–5 hrs/day Systems & Infra Lock',
+    whyThisOrder:
+      'Completes your senior-bar production stack: fine-tuning small open models, serving with vLLM, Docker + GitHub Actions CI/CD to AWS, OpenTelemetry tracing, and distributed system design.',
+    completionTarget:
+      'Deploy a containerized, traced, CI/CD-gated AI service on AWS with cost guardrails + write 5 full System Design docs.',
+    oneLectureTeacher: {
+      label: 'UDS 3.0 Phases 7–8 (MLOps, Docker, AWS, PySpark) + DeepLearning.AI LLM Serving',
+      expertOrOrg: 'Krish Naik (UDS 3.0) & DeepLearning.AI',
+      url: 'https://www.krishnaik.in/',
+      note: 'UDS 3.0 for complete MLOps/AWS/PySpark + DeepLearning.AI specifically for LoRA/vLLM.',
+    },
+    bestRevisionDoc: {
+      label: 'Made With ML (Goku Mohandas) + vLLM Docs + System Design Primer + Google SRE Book',
+      expertOrOrg: 'Goku Mohandas, UC Berkeley vLLM Team, Donne Martin & Google SRE',
+      url: 'https://madewithml.com/',
+      note: 'World-class written references for production ML, serving, and reliability.',
+    },
+    bestPracticeArena: {
+      label: 'Dockerize + GitHub Actions CI/CD + AWS Deploy + `QLoRA` / `vLLM` Throughput Benchmark',
+      expertOrOrg: 'AWS / Hugging Face TRL / vLLM Labs',
+      url: 'https://docs.vllm.ai/en/latest/',
+      note: 'Measure TTFT, tokens/sec, `p95` latency, and zero-downtime rollback.',
+    },
+    steps: [
+      {
+        id: 'SP-14-1',
+        dayWindow: 'Part 1',
+        title: '`QLoRA`/`DPO` Fine-Tuning vs Prompting Benchmark + `vLLM` Quantized Serving Metrics',
+        deliverable: 'Compare base model vs LoRA adapter on your 100-case eval set.',
+      },
+      {
+        id: 'SP-14-2',
+        dayWindow: 'Part 2',
+        title: '`MLflow`, Multi-Stage `Docker`, `GitHub Actions` CI/CD, `AWS` IAM/Billing Alerts & `PySpark` ETL',
+        deliverable: 'Automated push-to-deploy pipeline with strict AWS budget alarm.',
+      },
+      {
+        id: 'SP-14-3',
+        dayWindow: 'Part 3',
+        title: 'OS/Concurrency (`OSTEP`), OpenTelemetry Tracing & Classic + AI System Design Defenses',
+        deliverable: 'Defend 5 end-to-end distributed + AI system designs (queues, caching, SLOs, fallbacks).',
+      },
+    ],
+    linkedSkillIds: ['T32', 'T56', 'T57', 'T58', 'T59', 'T60', 'T61', 'T62', 'T63', 'T68', 'T71', 'T72'],
+  },
+  {
+    id: 'SP-15',
+    orderNumber: '15',
+    tier: 'solo-course-sprint',
+    shortName: 'Spoken English & ₹30L+ Interviews',
+    title: 'SPRINT 15: Spoken English Fluency, Technical Storytelling & ₹30+ LPA Offer Negotiation',
+    targetWindow: 'Daily 30-Min Habit (2026–2029) + Pre-Placement Mock Loop',
+    dailyHours: '30 mins/day Unscripted English Output + Weekly Live Mocks',
+    whyThisOrder:
+      'Turns your self-rated 1/10 English & interview anxiety into calm, clear engineering presence capable of converting product/AI company interviews and negotiating compensation.',
+    completionTarget:
+      'Speak clearly without Hindi mental translation, defend architectures under tough Q&A, and negotiate offers with evidence.',
+    oneLectureTeacher: {
+      label: 'NPTEL — Speaking Effectively (Complete 8-Week IIT Kharagpur Course)',
+      expertOrOrg: 'Prof. Anjali Gera Roy (IIT Kharagpur)',
+      url: 'https://nptel.ac.in/courses/109105117',
+      note: '1 Single Speaking Professor from clear articulation to technical interviews.',
+    },
+    bestRevisionDoc: {
+      label: 'MIT "How to Speak" (Prof. Patrick Winston) + Haseeb Qureshi Salary Negotiation Guide',
+      expertOrOrg: 'Prof. Patrick Winston (MIT) & Haseeb Qureshi',
+      url: 'https://ocw.mit.edu/courses/res-tll-005-how-to-speak-january-iap-2018/',
+      note: 'Legendary communication & offer-negotiation references.',
+    },
+    bestPracticeArena: {
+      label: 'Daily 2-Min Unscripted Technical Voice Explanation + Pramp/Exponent Live Mocks',
+      expertOrOrg: 'British Council Speaking Lab & Pramp',
+      url: 'https://learnenglish.britishcouncil.org/skills/speaking',
+      note: 'Explain 1 solved problem aloud daily without reading notes.',
+    },
+    steps: [
+      {
+        id: 'SP-15-1',
+        dayWindow: 'Stage 1',
+        title: 'Unaided English Listening + Daily 2-Minute Unscripted Code Walkthroughs (A1 → B1)',
+        deliverable: '30 consecutive days explaining your Python/SQL logic aloud in simple direct English.',
+      },
+      {
+        id: 'SP-15-2',
+        dayWindow: 'Stage 2',
+        title: 'Live Project Demos, Architecture Storytelling & Calmly Handling Tough Q&A (B1 → C1)',
+        deliverable: 'Record a crisp 3-minute live demo of your deployed system with zero script reading.',
+      },
+      {
+        id: 'SP-15-3',
+        dayWindow: 'Stage 3',
+        title: '60s Personal Pitch, 20s Factual Gap Story, STAR Behavioral Mocks & Offer Negotiation',
+        deliverable: 'Complete 8+ live human mock interviews and prepare ESOP/base negotiation rubric.',
+      },
+    ],
+    linkedSkillIds: [
+      'S01',
+      'S02',
+      'S03',
+      'S04',
+      'S05',
+      'S08',
+      'S09',
+      'S36',
+      'S37',
+      'S58',
+      'S59',
+      'S60',
+      'S61',
+      'S64',
+    ],
+  },
+];

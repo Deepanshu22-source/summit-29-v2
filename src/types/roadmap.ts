@@ -26,7 +26,7 @@ export interface RoadmapSkill {
   udsMatch: string;
   iitmMatch: string;
   executionRule: string;
-  lectureSource: ExternalResource;   // 1 Single Lecture Teacher (0% -> 100%)
+  lectureSource: ExternalResource; // 1 Single Lecture Teacher (0% -> 100%)
   revisionResource: ExternalResource; // Best World-Expert Docs / Book / Visual Revision
   practiceResource: ExternalResource; // Best Hands-On Problem Set / Coding Lab / Practice
 }
@@ -59,10 +59,36 @@ export interface WholeSubjectGuide {
   linkedSkillIds: string[];
 }
 
+export interface SprintMilestoneStep {
+  id: string; // e.g. "SP-04-1"
+  dayWindow: string; // e.g. "Days 1–2"
+  title: string; // e.g. "Weeks 1–3: Relational Model, ER Diagrams & 3NF/BCNF"
+  deliverable: string; // Concrete proof that this chunk is done
+}
+
+export interface CourseSprintPack {
+  id: string; // SP-01 .. SP-15
+  orderNumber: string; // "01".."15"
+  tier: 'pre-jan25-blitz' | 'solo-course-sprint';
+  shortName: string; // e.g. "IITM DBMS Solo Blitz"
+  title: string;
+  targetWindow: string; // e.g. "11 Jan – 18 Jan 2027 (8-Day Full Solo Lock)"
+  dailyHours: string; // e.g. "9–10 hrs/day (100% Single-Subject Focus)"
+  whyThisOrder: string;
+  completionTarget: string;
+  oneLectureTeacher: ExternalResource;
+  bestRevisionDoc: ExternalResource;
+  bestPracticeArena: ExternalResource;
+  steps: SprintMilestoneStep[];
+  linkedSkillIds: string[];
+}
+
 export interface RoadmapSaveState {
   v: 3;
   activeCampId: number;
+  activeSprintId: string;
   skillStatus: Record<string, SkillStatus>;
   skillNotes: Record<string, string>;
   campMilestones: Record<number, boolean>;
+  sprintStepDone: Record<string, boolean>;
 }

@@ -19,15 +19,15 @@ export const CAMPS: CampLevel[] = [
     id: 1,
     number: '02',
     name: 'River Market',
-    subtitle: 'Complete SQL, Relational Databases, Web Basics & AI Math',
+    subtitle: 'Jan 2027 IITM Term: Complete DBMS (Weeks 1–12), MAD I (Flask/SQLAlchemy), MLF & BDM',
     dates: '15 Jan – Apr 2027',
     biomeArt: '/art/biome-dawn.jpg',
     darkHeroText: false,
-    iitmTermFocus: 'Jan 2027 Term: IITM DBMS + MAD I + MLF + BDM',
-    udsBatchFocus: 'Krish Naik UDS 3.0 Phase 1–2: Math & Statistics + Python-SQL Integration',
-    milestoneBadge: 'Database & Math Ranger',
+    iitmTermFocus: 'Jan 2027 Term (4 Subjects + 2 Projects): DBMS + MAD I + MLF + BDM',
+    udsBatchFocus: 'Krish Naik UDS 3.0 Phase 1–2: Complete Math & Statistics + Python-SQL Integration',
+    milestoneBadge: 'Jan Term 4-Course Conqueror',
     milestoneGoal:
-      'Master complete SQL & relational design from IITM DBMS, Flask/HTTP for MAD I, and AI Math/Stats from UDS 3.0 + IITM MLF with 3Blue1Brown visual revision.',
+      'Use ⚡ 1-by-1 Sprint Mode to pre-crush BDM, MLF, DBMS, and MAD I one-by-one before/early in the term, ship both BDM & MAD I projects cleanly, and lift CGPA from 6.85 toward 7.5+.',
   },
   {
     id: 2,
@@ -47,7 +47,7 @@ export const CAMPS: CampLevel[] = [
     id: 3,
     number: '04',
     name: 'Forest Camp',
-    subtitle: 'Complete DSA in Python & Core CS Systems (Linux, OS, Networks, DB Internals)',
+    subtitle: 'Complete DSA in Python & Core CS Systems (Linux, OS, Concurrency & Networks)',
     dates: 'Sep – Dec 2027',
     biomeArt: '/art/biome-forest.jpg',
     darkHeroText: true,
@@ -55,7 +55,7 @@ export const CAMPS: CampLevel[] = [
     udsBatchFocus: 'Core CS Engineering Backbone supporting all UDS 3.0 Production Systems',
     milestoneBadge: 'Systems & Algorithm Knight',
     milestoneGoal:
-      'Master complete Python DSA via NeetCode 150 + IITM PDSA, Linux via MIT Missing Semester + IITM System Commands, OS via OSTEP, and SQL indexing via Markus Winand.',
+      'Master complete Python DSA via NeetCode 150 + IITM PDSA, Linux CLI & Bash via MIT Missing Semester + IITM System Commands, and OS/Concurrency via OSTEP.',
   },
   {
     id: 4,

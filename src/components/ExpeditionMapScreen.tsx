@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import PixelWorldMap from '@/components/PixelWorldMap';
 import { CAMPS } from '@/data/campsAndGuides';
+import { COURSE_SPRINT_PACKS } from '@/data/sprintPacks';
 import { SOFT_SKILLS } from '@/data/softSkills';
 import { TECHNICAL_SKILLS } from '@/data/technicalSkills';
 import {
@@ -21,6 +22,7 @@ import {
   Flame,
   GraduationCap,
   Trophy,
+  Zap,
 } from 'lucide-react';
 
 interface Props {
@@ -31,6 +33,7 @@ interface Props {
   onOpenSkill: (skill: RoadmapSkill) => void;
   onQuickToggleDone: (skillId: string, next: SkillStatus) => void;
   onClaimMilestone: (campId: number) => void;
+  onJumpToSprintMode: () => void;
 }
 
 export default function ExpeditionMapScreen({
@@ -41,6 +44,7 @@ export default function ExpeditionMapScreen({
   onOpenSkill,
   onQuickToggleDone,
   onClaimMilestone,
+  onJumpToSprintMode,
 }: Props) {
   const [trackView, setTrackView] = useState<'both' | 'technical' | 'soft'>('both');
 
@@ -66,6 +70,12 @@ export default function ExpeditionMapScreen({
 
   const milestoneClaimed = Boolean(state.campMilestones[camp.id]);
   const milestoneReady = totalDone >= Math.max(1, allCampSkills.length - 2);
+  const activeSprint =
+    COURSE_SPRINT_PACKS.find((p) => p.id === state.activeSprintId) ||
+    COURSE_SPRINT_PACKS[0];
+  const activeSprintStepsDone = activeSprint.steps.filter((s) =>
+    Boolean(state.sprintStepDone[s.id])
+  ).length;
 
   function renderSkillRow(skill: RoadmapSkill) {
     const st = state.skillStatus[skill.id] || 'todo';
@@ -220,6 +230,34 @@ export default function ExpeditionMapScreen({
 
   return (
     <div className="space-y-6">
+      {/* 0. Active 1-by-1 Solo Sprint Quick-Jump Strip */}
+      <div className="rpg-card border-2 border-[#142e32] bg-[#fff9e6] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center gap-1 rounded-lg border-2 border-[#142e32] bg-[#ffcf56] px-2.5 py-1 font-pixel text-[10px] font-bold text-[#142e32]">
+            <Zap className="h-3.5 w-3.5" />
+            1-BY-1 SOLO SPRINT LOCK
+          </span>
+          <div className="text-xs sm:text-sm font-extrabold text-[#142e32]">
+            #{activeSprint.orderNumber} {activeSprint.shortName}{' '}
+            <span className="font-semibold text-[#567175]">
+              ({activeSprint.targetWindow} • {activeSprintStepsDone}/{activeSprint.steps.length} steps cleared)
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            playClickSfx();
+            onJumpToSprintMode();
+          }}
+          className="rpg-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+        >
+          <Zap className="h-3.5 w-3.5" />
+          Open 1-by-1 Sprint Mode (Pre-Jan 25 Blitz) →
+        </button>
+      </div>
+
       {/* 1. Interactive Pixel World Map + Illustrated Camp Dossier */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
