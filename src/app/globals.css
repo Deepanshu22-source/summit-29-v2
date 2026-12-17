@@ -1,12 +1,114 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-pixel: var(--font-pixel);
+}
+
+:root {
+  --parchment: #f3efe4;
+  --card: #fffdf8;
+  --ink: #142e32;
+  --forest: #0b6b58;
+  --forest-dark: #07473a;
+  --gold: #ffcf56;
+  --gold-dark: #c58b16;
+  --line: #cbd6cd;
 }
 
 body {
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  background-color: #020617;
-  color: #f1f5f9;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  background-color: var(--parchment);
+  background-image: radial-gradient(#d7d2c2 1.1px, transparent 1.1px);
+  background-size: 20px 20px;
+  color: var(--ink);
+}
+
+.font-pixel {
+  font-family: var(--font-pixel), monospace;
+}
+
+.rpg-card {
+  background: var(--card);
+  border: 2.5px solid #142e32;
+  border-radius: 20px;
+  box-shadow: 0 5px 0 #142e32;
+}
+
+.rpg-panel {
+  background: #f8f5ec;
+  border: 2px solid #c7d2c9;
+  border-radius: 16px;
+}
+
+.rpg-boss {
+  background: linear-gradient(135deg, #132c30 0%, #1d4348 100%);
+  border: 2.5px solid #142e32;
+  border-radius: 20px;
+  box-shadow: 0 5px 0 #09181a;
+  color: #f8faf8;
+}
+
+.rpg-btn-primary {
+  background: #0b6b58;
+  color: #ffffff;
+  border: 2px solid #142e32;
+  border-radius: 13px;
+  box-shadow: 0 4px 0 #142e32;
+  font-weight: 700;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+}
+.rpg-btn-primary:hover:not(:disabled) {
+  background: #0d7c66;
+}
+.rpg-btn-primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #142e32;
+}
+.rpg-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rpg-btn-gold {
+  background: #ffcf56;
+  color: #142e32;
+  border: 2px solid #142e32;
+  border-radius: 13px;
+  box-shadow: 0 4px 0 #142e32;
+  font-weight: 700;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+}
+.rpg-btn-gold:hover:not(:disabled) {
+  background: #ffd975;
+}
+.rpg-btn-gold:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #142e32;
+}
+.rpg-btn-gold:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rpg-btn-ghost {
+  background: #fffdf8;
+  color: #142e32;
+  border: 2px solid #142e32;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #142e32;
+  font-weight: 700;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+}
+.rpg-btn-ghost:hover:not(:disabled) {
+  background: #eef4f0;
+}
+.rpg-btn-ghost:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #142e32;
+}
+
+.pixel-art {
+  image-rendering: pixelated;
 }

@@ -9,6 +9,11 @@ import CareerIitmView from '@/components/CareerIitmView';
 import VaultView from '@/components/VaultView';
 import { CODING_CHALLENGES } from '@/data/challenges';
 import {
+  isSfxMuted,
+  playClickSfx,
+  setSfxMuted,
+} from '@/lib/gameSfx';
+import {
   addDaysIso,
   DEFAULT_STATE,
   loadSummitState,
@@ -29,17 +34,30 @@ import {
   VoiceRecordingMeta,
 } from '@/types/summit';
 import {
+  Backpack,
   Compass,
-  GraduationCap,
   Lock,
   Mic,
-  Mountain,
-  ShieldCheck,
-  Terminal,
-  Vault,
+  ScrollText,
+  Star,
+  Swords,
+  Tent,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 
-type TabKey = 'today' | 'arena' | 'roadmap' | 'english' | 'career' | 'vault';
+type TabKey = 'today' | 'roadmap' | 'arena' | 'english' | 'career' | 'vault';
+
+const PLAYER_TITLES = [
+  'Lv.1 Trail Novice',
+  'Lv.2 Python Scout',
+  'Lv.3 Schema Ranger',
+  'Lv.4 Service Knight',
+  'Lv.5 Systems Vanguard',
+  'Lv.6 Gradient Sage',
+  'Lv.7 Agent Architect',
+  'Lv.8 Summit Legend',
+];
 
 export default function HomePage() {
   const [hydrated, setHydrated] = useState(false);
@@ -47,14 +65,15 @@ export default function HomePage() {
   const [state, setState] = useState<SummitState>(DEFAULT_STATE);
   const [tab, setTab] = useState<TabKey>('today');
   const [arenaTargetId, setArenaTargetId] = useState<string | undefined>(undefined);
+  const [muted, setMuted] = useState<boolean>(false);
 
-  // Optional passcode lock session state
   const [unlocked, setUnlocked] = useState<boolean>(true);
   const [pinEntry, setPinEntry] = useState<string>('');
   const [pinError, setPinError] = useState<boolean>(false);
 
   useEffect(() => {
     setToday(todayIso());
+    setMuted(isSfxMuted());
     const loaded = loadSummitState();
     setState(loaded);
     if (loaded.pinHash) {
@@ -89,31 +108,41 @@ export default function HomePage() {
   );
 
   const handleLogHabitToday = useCallback((habitId: string) => {
-    const today = todayIso();
+    const now = todayIso();
     setState((prev) => {
       const existing = prev.habitLogs[habitId] || [];
-      if (existing.includes(today)) return prev;
+      if (existing.includes(now)) return prev;
       return {
         ...prev,
         habitLogs: {
           ...prev.habitLogs,
-          [habitId]: [...existing, today],
+          [habitId]: [...existing, now],
         },
       };
     });
   }, []);
 
+  const handleClaimBoss = useCallback((phaseId: number, proof: string) => {
+    setState((prev) => ({
+      ...prev,
+      bossProofs: {
+        ...(prev.bossProofs || {}),
+        [phaseId]: proof,
+      },
+    }));
+  }, []);
+
   const handleRecordChallengeAttempt = useCallback(
     (challenge: CodingChallenge, code: string, passed: boolean) => {
-      const today = todayIso();
+      const now = todayIso();
       setState((prev) => {
         const old = prev.challenges[challenge.id];
         const nextProg = {
           passed: Boolean(old?.passed || passed),
           attempts: (old?.attempts || 0) + 1,
           lastCode: code,
-          firstPassedAt: old?.firstPassedAt || (passed ? today : undefined),
-          lastPassedAt: passed ? today : old?.lastPassedAt,
+          firstPassedAt: old?.firstPassedAt || (passed ? now : undefined),
+          lastPassedAt: passed ? now : old?.lastPassedAt,
         };
         const nextSrs = { ...prev.srs };
         if (passed || nextSrs[challenge.id]) {
@@ -123,7 +152,7 @@ export default function HomePage() {
             'challenge',
             `${challenge.id}: ${challenge.title}`,
             passed,
-            today
+            now
           );
         }
         return {
@@ -141,14 +170,14 @@ export default function HomePage() {
 
   const handleAddMistake = useCallback(
     (topic: string, category: MistakeCategory, whatFailed: string, fixRule: string) => {
-      const today = todayIso();
+      const now = todayIso();
       const id = `m-${Date.now()}`;
       setState((prev) => ({
         ...prev,
         mistakes: [
           {
             id,
-            createdAt: today,
+            createdAt: now,
             topic,
             category,
             whatFailed,
@@ -164,8 +193,8 @@ export default function HomePage() {
             kind: 'mistake',
             title: `Mistake Retest: ${topic}`,
             stage: 1,
-            dueDate: addDaysIso(today, 2),
-            lastReviewed: today,
+            dueDate: addDaysIso(now, 2),
+            lastReviewed: now,
             failures: 1,
           },
         },
@@ -175,7 +204,7 @@ export default function HomePage() {
   );
 
   const handleToggleMistakeRetested = useCallback((id: string) => {
-    const today = todayIso();
+    const now = todayIso();
     setState((prev) => {
       const nextMistakes = prev.mistakes.map((m) =>
         m.id === id ? { ...m, retestedCold: !m.retestedCold } : m
@@ -183,7 +212,7 @@ export default function HomePage() {
       const target = nextMistakes.find((m) => m.id === id);
       const nextSrs = { ...prev.srs };
       if (target?.retestedCold && nextSrs[id]) {
-        nextSrs[id] = { ...nextSrs[id], stage: 3, lastReviewed: today };
+        nextSrs[id] = { ...nextSrs[id], stage: 3, lastReviewed: now };
       }
       return { ...prev, mistakes: nextMistakes, srs: nextSrs };
     });
@@ -204,7 +233,7 @@ export default function HomePage() {
   }, []);
 
   const handleCompleteModule = useCallback((mod: ModuleSkill, proofNote: string) => {
-    const today = todayIso();
+    const now = todayIso();
     setState((prev) => ({
       ...prev,
       modules: {
@@ -212,16 +241,16 @@ export default function HomePage() {
         [mod.id]: {
           scenarioPassed: true,
           proofNote,
-          completedAt: prev.modules[mod.id]?.completedAt || today,
+          completedAt: prev.modules[mod.id]?.completedAt || now,
         },
       },
     }));
   }, []);
 
   const handleSaveVoiceMeta = useCallback((meta: VoiceRecordingMeta) => {
-    const today = todayIso();
+    const now = todayIso();
     setState((prev) => {
-      const curDay = prev.dailyChecks[today] || {
+      const curDay = prev.dailyChecks[now] || {
         cold: false,
         college: false,
         english: false,
@@ -231,7 +260,7 @@ export default function HomePage() {
         voiceLogs: [meta, ...prev.voiceLogs],
         dailyChecks: {
           ...prev.dailyChecks,
-          [today]: { ...curDay, english: true },
+          [now]: { ...curDay, english: true },
         },
       };
     });
@@ -281,7 +310,7 @@ export default function HomePage() {
         nextSrs[entry.id] = {
           id: entry.id,
           kind: 'mistake',
-          title: `48h Cold Retest (${total}/10): ${entry.taskTitle}`,
+          title: `48h Rematch (${total}/10): ${entry.taskTitle}`,
           stage: 1,
           dueDate: addDaysIso(entry.date, 2),
           lastReviewed: entry.date,
@@ -307,37 +336,36 @@ export default function HomePage() {
     for (const d of Object.values(state.dailyChecks)) {
       if (d.cold && d.college && d.english) xp += 15;
     }
+    xp += Object.keys(state.bossProofs || {}).length * 150;
     xp += state.voiceLogs.length * 20;
     return xp;
   }, [state]);
+
+  const playerLevelIdx = Math.min(7, Math.floor(verifiedXp / 450));
+  const playerTitle = PLAYER_TITLES[playerLevelIdx];
 
   const dueSrsCount = useMemo(() => {
     if (!hydrated) return 0;
     return Object.values(state.srs).filter((i) => i.stage < 3 && i.dueDate <= today).length;
   }, [state.srs, hydrated, today]);
 
-  const passedArenaCount = useMemo(
-    () => CODING_CHALLENGES.filter((c) => state.challenges[c.id]?.passed).length,
-    [state.challenges]
-  );
-
   if (!hydrated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-sm font-mono text-slate-400">
-        Booting Summit 29 v2 Command Center...
+      <div className="flex min-h-screen items-center justify-center font-pixel text-xs text-[#0b6b58]">
+        LOADING SUMMIT 29 EXPEDITION...
       </div>
     );
   }
 
   if (state.pinHash && !unlocked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4">
-        <div className="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400">
+      <div className="flex min-h-screen items-center justify-center p-4">
+        <div className="rpg-card w-full max-w-sm p-6 space-y-4">
+          <div className="flex items-center gap-2 font-pixel text-xs text-[#0b6b58]">
             <Lock className="h-4 w-4" />
-            Summit 29 v2 • Private Lock
+            SUMMIT 29 • SEALED CAMP
           </div>
-          <h1 className="text-xl font-semibold text-white">Enter Your Passphrase</h1>
+          <h1 className="text-xl font-extrabold text-[#142e32]">Speak Your Secret Passphrase</h1>
           <input
             type="password"
             value={pinEntry}
@@ -357,12 +385,15 @@ export default function HomePage() {
               }
             }}
             placeholder="Passphrase..."
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-xl border-2 border-[#142e32] bg-[#faf7ef] px-3.5 py-2.5 text-sm font-bold"
           />
           {pinError && (
-            <div className="text-xs text-rose-400">Incorrect passphrase. Try again.</div>
+            <div className="font-pixel text-[10px] text-[#c0392b]">
+              WRONG PASSPHRASE! TRY AGAIN.
+            </div>
           )}
           <button
+            type="button"
             onClick={async () => {
               const h = await sha256Hex(pinEntry.trim());
               if (h === state.pinHash) {
@@ -372,9 +403,9 @@ export default function HomePage() {
                 setPinError(true);
               }
             }}
-            className="w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+            className="rpg-btn-gold w-full py-2.5 text-xs"
           >
-            Unlock Command Center
+            Enter Basecamp
           </button>
         </div>
       </div>
@@ -382,59 +413,72 @@ export default function HomePage() {
   }
 
   const navItems: { id: TabKey; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'today', label: 'Today', icon: <ShieldCheck className="h-4 w-4" />, badge: dueSrsCount || undefined },
-    { id: 'arena', label: 'Cold Arena', icon: <Terminal className="h-4 w-4" /> },
-    { id: 'roadmap', label: '2026–29 Roadmap', icon: <Compass className="h-4 w-4" /> },
-    { id: 'english', label: 'English Lab', icon: <Mic className="h-4 w-4" /> },
-    { id: 'career', label: 'IITM & Career', icon: <GraduationCap className="h-4 w-4" /> },
-    { id: 'vault', label: 'Vault & Sync', icon: <Vault className="h-4 w-4" /> },
+    { id: 'today', label: 'Camp', icon: <Tent className="h-4 w-4" />, badge: dueSrsCount || undefined },
+    { id: 'roadmap', label: 'Map', icon: <Compass className="h-4 w-4" /> },
+    { id: 'arena', label: 'Dungeon', icon: <Swords className="h-4 w-4" /> },
+    { id: 'english', label: 'Bard', icon: <Mic className="h-4 w-4" /> },
+    { id: 'career', label: 'Scholar', icon: <ScrollText className="h-4 w-4" /> },
+    { id: 'vault', label: 'Pack', icon: <Backpack className="h-4 w-4" /> },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      {/* Calm Uncluttered Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              <Mountain className="h-5 w-5" />
-            </div>
+    <div className="min-h-screen pb-14">
+      {/* Classic Warm Indie RPG Top HUD */}
+      <header className="sticky top-0 z-30 border-b-[3px] border-[#142e32] bg-[#fffdf8]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          {/* Pixel Mountain Emblem */}
+          <button
+            type="button"
+            onClick={() => {
+              playClickSfx();
+              setTab('today');
+            }}
+            className="flex items-center gap-2.5 text-left"
+          >
+            <svg
+              width="38"
+              height="32"
+              viewBox="0 0 44 36"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <path fill="#142e32" d="M0 34 15 8l14 26z" />
+              <path fill="#0b6b58" d="M2 34 15 11l12 23z" />
+              <path fill="#fffdf8" d="M15 11l-4 7 4-2 4 2z" />
+              <path fill="#142e32" d="M16 34 29 4l15 30z" />
+              <path fill="#2b9473" d="M18 34 29 7l13 27z" />
+              <path fill="#ffcf56" d="M29 1v9l8-4.5z" />
+            </svg>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold tracking-tight text-white">
-                  SUMMIT 29
-                </span>
-                <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                  v2 FINAL
-                </span>
+              <div className="font-pixel text-base font-bold tracking-tight text-[#142e32]">
+                SUMMIT <span className="text-[#0b6b58]">29</span>
               </div>
-              <div className="text-[11px] text-slate-400">
-                Deepanshu Gupta • IITM BS → AI Systems Engineering
-              </div>
+              <div className="font-pixel text-[9px] text-[#567175]">{playerTitle}</div>
             </div>
-          </div>
+          </button>
 
-          <nav className="flex flex-wrap items-center gap-1">
+          {/* Tactile Game Navigation */}
+          <nav className="flex flex-wrap items-center gap-1.5">
             {navItems.map((item) => {
               const active = tab === item.id;
               return (
                 <button
                   key={item.id}
-                  onClick={() => setTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    setTab(item.id);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition ${
                     active
-                      ? 'bg-emerald-500 text-slate-950 font-semibold'
-                      : 'text-slate-300 hover:bg-slate-900 hover:text-white'
+                      ? 'border-[#142e32] bg-[#0b6b58] text-white shadow-[0_3px_0_#142e32]'
+                      : 'border-transparent text-[#355256] hover:border-[#142e32] hover:bg-[#f4efe2]'
                   }`}
                 >
                   {item.icon}
                   <span>{item.label}</span>
                   {item.badge !== undefined && (
-                    <span
-                      className={`rounded-full px-1.5 py-0.2 text-[10px] font-mono font-bold ${
-                        active ? 'bg-slate-950 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
-                      }`}
-                    >
+                    <span className="rounded-md border border-[#142e32] bg-[#ffcf56] px-1.5 font-pixel text-[9px] text-[#142e32]">
                       {item.badge}
                     </span>
                   )}
@@ -443,19 +487,41 @@ export default function HomePage() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2.5 sm:flex">
-            <span className="rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-300">
-              Arena {passedArenaCount}/{CODING_CHALLENGES.length}
-            </span>
-            <span className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-semibold text-emerald-300">
-              {verifiedXp.toLocaleString('en-IN')} Verified XP
-            </span>
+          {/* XP Counter + Sound SFX Toggle */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !muted;
+                setMuted(next);
+                setSfxMuted(next);
+                if (!next) playClickSfx();
+              }}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#142e32] bg-[#faf7ef] text-[#142e32] hover:bg-white"
+              title={muted ? 'Unmute 8-bit SFX' : 'Mute 8-bit SFX'}
+            >
+              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            </button>
+
+            <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#142e32] bg-[#ffcf56] px-3 py-1.5 shadow-[0_3px_0_#142e32]">
+              <Star className="h-4 w-4 fill-[#142e32] text-[#142e32]" />
+              <span className="font-pixel text-xs font-bold text-[#142e32]">
+                {verifiedXp.toLocaleString('en-IN')} XP
+              </span>
+            </div>
+
+            <div
+              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#142e32] bg-[#dff3e8] font-pixel text-[10px] font-bold text-[#0b6b58]"
+              title="Deepanshu Gupta"
+            >
+              DG
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content Container */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      {/* Active Game Screen */}
+      <main className="mx-auto max-w-6xl px-4 pt-7 sm:px-6">
         {tab === 'today' && (
           <TodayView
             state={state}
@@ -467,15 +533,7 @@ export default function HomePage() {
             }}
             onOpenTab={(t) => setTab(t)}
             onLogHabitToday={handleLogHabitToday}
-          />
-        )}
-
-        {tab === 'arena' && (
-          <ArenaView
-            state={state}
-            initialChallengeId={arenaTargetId}
-            onRecordAttempt={handleRecordChallengeAttempt}
-            onAddMistake={handleAddMistake}
+            onClaimBoss={handleClaimBoss}
           />
         )}
 
@@ -492,6 +550,15 @@ export default function HomePage() {
               setArenaTargetId(challengeId);
               setTab('arena');
             }}
+          />
+        )}
+
+        {tab === 'arena' && (
+          <ArenaView
+            state={state}
+            initialChallengeId={arenaTargetId}
+            onRecordAttempt={handleRecordChallengeAttempt}
+            onAddMistake={handleAddMistake}
           />
         )}
 

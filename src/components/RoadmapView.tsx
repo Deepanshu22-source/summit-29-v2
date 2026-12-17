@@ -1,18 +1,28 @@
 'use client';
 
 import React, { useState } from 'react';
+import PixelWorldMap from '@/components/PixelWorldMap';
+import { getBiomeArt } from '@/components/TodayView';
 import { MODULES, PHASES } from '@/data/curriculum';
+import {
+  playClickSfx,
+  playDamageSfx,
+  playQuestClearSfx,
+  playTravelSfx,
+  spawnPixelConfetti,
+} from '@/lib/gameSfx';
 import { DepthSpike, ModuleSkill, SummitState } from '@/types/summit';
 import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Compass,
   Copy,
   ExternalLink,
-  Layers,
+  Flag,
   Shield,
   Sparkles,
-  Terminal,
+  Swords,
 } from 'lucide-react';
 
 interface Props {
@@ -24,29 +34,23 @@ interface Props {
   onOpenArena: (challengeId: string) => void;
 }
 
-const VERDICT_BADGE: Record<ModuleSkill['verdict'], { label: string; cls: string }> = {
+const VERDICT_PILL: Record<ModuleSkill['verdict'], { label: string; cls: string }> = {
   ironclad: {
-    label: 'Ironclad Moat',
-    cls: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+    label: '★ IRONCLAD MOAT',
+    cls: 'bg-[#dff3e8] text-[#0b6b58] border-[#0b6b58]',
   },
   'new-2027': {
-    label: 'Added 2027–2030 AI Moat',
-    cls: 'border-purple-500/40 bg-purple-500/15 text-purple-200',
+    label: '✦ 2027–30 ARCANE SKILL',
+    cls: 'bg-[#efe3ff] text-[#5e2ca5] border-[#5e2ca5]',
   },
   transforming: {
-    label: 'Transforming Gate',
-    cls: 'border-sky-500/30 bg-sky-500/10 text-sky-300',
+    label: '⚔️ HIRING GATE',
+    cls: 'bg-[#e0f0ff] text-[#0f5499] border-[#0f5499]',
   },
   'fast-pass': {
-    label: 'Fast-Pass IITM Block',
-    cls: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
+    label: '⚡ FAST-PASS IITM',
+    cls: 'bg-[#fff0c2] text-[#8f5b00] border-[#8f5b00]',
   },
-};
-
-const ZONE_BADGE: Record<ModuleSkill['aiZone'], string> = {
-  cold: 'Zone 1: 0% AI Cold',
-  socratic: 'Zone 2: Socratic Hint Only',
-  'spec-supervised': 'Zone 3: Spec-First Supervised AI',
 };
 
 export default function RoadmapView({
@@ -64,6 +68,22 @@ export default function RoadmapView({
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const phase = PHASES.find((p) => p.id === viewPhaseId) || PHASES[0];
+  const biome = getBiomeArt(phase.id);
+
+  function isModuleComplete(m: ModuleSkill): boolean {
+    const prog = state.modules[m.id];
+    const arenaOk = m.arenaChallengeId
+      ? Boolean(state.challenges[m.arenaChallengeId]?.passed)
+      : true;
+    return Boolean(prog?.completedAt) && arenaOk;
+  }
+
+  const completedPhaseIds = PHASES.filter((p) => {
+    const mods = MODULES.filter(
+      (m) => m.phaseId === p.id && (!m.spike || m.spike === state.selectedSpike)
+    );
+    return mods.length > 0 && mods.every(isModuleComplete);
+  }).map((p) => p.id);
 
   const phaseModules = MODULES.filter((m) => {
     if (m.phaseId !== viewPhaseId) return false;
@@ -71,131 +91,146 @@ export default function RoadmapView({
     return true;
   });
 
-  function isModuleComplete(m: ModuleSkill): boolean {
-    const prog = state.modules[m.id];
-    const arenaOk = m.arenaChallengeId ? Boolean(state.challenges[m.arenaChallengeId]?.passed) : true;
-    return Boolean(prog?.completedAt) && arenaOk;
-  }
+  const doneInPhase = phaseModules.filter(isModuleComplete).length;
 
   return (
     <div className="space-y-6">
-      {/* 8-Phase Horizontal Selector */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
-        {PHASES.map((p) => {
-          const mods = MODULES.filter(
-            (m) => m.phaseId === p.id && (!m.spike || m.spike === state.selectedSpike)
-          );
-          const done = mods.filter(isModuleComplete).length;
-          const isCurrent = viewPhaseId === p.id;
-          return (
-            <button
-              key={p.id}
-              onClick={() => {
-                setViewPhaseId(p.id);
-                setOpenModuleId(null);
-              }}
-              className={`rounded-xl border p-3 text-left transition ${
-                isCurrent
-                  ? 'border-emerald-500 bg-emerald-950/30'
-                  : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
-              }`}
-            >
-              <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
-                <span>P0{p.id}</span>
-                <span>
-                  {done}/{mods.length}
-                </span>
-              </div>
-              <div className="mt-1 line-clamp-2 text-xs font-semibold text-white">
-                {p.title}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Phase Header */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-              {phase.code} • {phase.window} • Badge: {phase.badge}
-            </div>
-            <h2 className="text-xl font-semibold text-white">{phase.title}</h2>
-            <p className="max-w-3xl text-sm text-slate-300">{phase.mission}</p>
-            <p className="text-xs text-slate-400">
-              <strong className="text-slate-200">Completion Gate:</strong> {phase.gate}
-            </p>
-          </div>
-
-          {state.activePhaseId !== phase.id ? (
-            <button
-              onClick={() => onSelectPhase(phase.id)}
-              className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
-            >
-              Set as Active Today Phase
-            </button>
-          ) : (
-            <span className="rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300">
-              ★ Active Phase
-            </span>
-          )}
+      {/* Top Expedition Map + Camp Dossier Split */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <PixelWorldMap
+            selectedPhaseId={viewPhaseId}
+            activePhaseId={state.activePhaseId}
+            completedPhaseIds={completedPhaseIds}
+            onSelectNode={(id) => {
+              setViewPhaseId(id);
+              setOpenModuleId(null);
+            }}
+          />
         </div>
 
-        {/* Selectable 2028 Depth Spike Switcher on Phase 6 */}
-        {phase.id === 6 && (
-          <div className="mt-5 rounded-xl border border-purple-500/30 bg-purple-950/20 p-4">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-purple-300">
-              <Layers className="h-4 w-4" />
-              Choose Your 2028 Specialist Depth Spike (Switchable Based on Phase 3–5 Evidence)
+        {/* Right: Illustrated Camp Dossier Card */}
+        <div className="rpg-card overflow-hidden flex flex-col justify-between lg:col-span-5">
+          <div>
+            <div
+              className="relative h-32 w-full bg-cover bg-center border-b-[2.5px] border-[#142e32] pixel-art"
+              style={{ backgroundImage: `url(${biome.src})` }}
+            >
+              <div className="absolute inset-0 bg-gradient-to-t from-[#142e32]/85 via-transparent to-transparent" />
+              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
+                <span className="font-pixel text-[10px] text-[#ffcf56]">
+                  CAMP 0{phase.id + 1} • {phase.window}
+                </span>
+                <span className="rounded-md border border-[#142e32] bg-[#fffdf8] px-2 py-0.5 font-pixel text-[10px] text-[#142e32]">
+                  {doneInPhase}/{phaseModules.length} QUESTS
+                </span>
+              </div>
             </div>
-            <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-3">
-              {(
-                [
-                  {
-                    id: 'applied-ai',
-                    name: 'Spike A: Applied AI & Post-Training',
-                    desc: 'LoRA/DPO distillation, agent eval harnesses, full-stack streaming AI products.',
-                  },
-                  {
-                    id: 'ai-infra',
-                    name: 'Spike B: AI Infra & LLM Serving',
-                    desc: 'vLLM, KV-cache, FP8/INT4 quantization, PyTorch profiler & CUDA fundamentals.',
-                  },
-                  {
-                    id: 'data-systems',
-                    name: 'Spike C: Distributed Backend & Data',
-                    desc: 'Idempotent ELT pipelines, Redis stampede defense, worker queues & high-load APIs.',
-                  },
-                ] as const
-              ).map((sp) => (
-                <button
-                  key={sp.id}
-                  onClick={() => onSelectSpike(sp.id)}
-                  className={`rounded-xl border p-3 text-left transition ${
-                    state.selectedSpike === sp.id
-                      ? 'border-purple-400 bg-purple-500/20 text-white'
-                      : 'border-slate-800 bg-slate-950/70 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <div className="text-xs font-semibold text-white">{sp.name}</div>
-                  <div className="mt-1 text-[11px] leading-relaxed text-slate-300">
-                    {sp.desc}
-                  </div>
-                </button>
-              ))}
+
+            <div className="p-5 space-y-2.5">
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#142e32] bg-[#fff2bd] px-2.5 py-0.5 font-pixel text-[10px] text-[#142e32]">
+                <Flag className="h-3 w-3" />
+                BADGE: {phase.badge.toUpperCase()}
+              </div>
+              <h2 className="text-xl font-extrabold text-[#142e32]">{phase.title}</h2>
+              <p className="text-xs font-medium leading-relaxed text-[#355256]">
+                {phase.mission}
+              </p>
+              <div className="rounded-xl border-2 border-[#c7d2c9] bg-[#f8f5ec] p-3 text-xs text-[#142e32]">
+                <span className="font-pixel text-[10px] text-[#0b6b58]">BOSS GATE: </span>
+                {phase.gate}
+              </div>
             </div>
           </div>
-        )}
+
+          <div className="border-t-2 border-[#e5e0d0] bg-[#faf7ef] px-5 py-3.5 flex items-center justify-between gap-2">
+            {state.activePhaseId === phase.id ? (
+              <span className="font-pixel text-xs text-[#0b6b58]">
+                ⛺ YOUR ACTIVE BASECAMP
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  playTravelSfx();
+                  onSelectPhase(phase.id);
+                }}
+                className="rpg-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+              >
+                <Compass className="h-4 w-4" />
+                Move Hiker to Camp 0{phase.id + 1}
+              </button>
+            )}
+            <span className="font-pixel text-[10px] text-[#567175]">
+              CLICK NODES 1–8 ON MAP
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Progressive-Disclosure Module Cards */}
-      <div className="space-y-3">
-        {phaseModules.map((mod) => {
+      {/* 2028 RPG Class Specialization Tree (Visible on Camp 7 / Phase 6) */}
+      {phase.id === 6 && (
+        <div className="rpg-card p-6 space-y-3 bg-[#fdf8ff]">
+          <div className="font-pixel text-xs text-[#5e2ca5]">
+            ✦ CHOOSE YOUR 2028 MASTER CLASS (SWITCHABLE ANYTIME)
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {(
+              [
+                {
+                  id: 'applied-ai',
+                  title: '🧙‍♂️ Applied AI & Post-Training Mage',
+                  desc: 'LoRA/DPO model distillation, multi-agent CI evals, streaming AI products.',
+                },
+                {
+                  id: 'ai-infra',
+                  title: '⚒️ AI Infra & GPU Forge Master',
+                  desc: 'vLLM serving, KV-cache memory math, FP8/INT4 quantization, CUDA profiler.',
+                },
+                {
+                  id: 'data-systems',
+                  title: '🏰 Distributed Systems Architect',
+                  desc: 'Idempotent lakehouse pipelines, Redis stampede locks, high-load worker queues.',
+                },
+              ] as const
+            ).map((sp) => (
+              <button
+                key={sp.id}
+                type="button"
+                onClick={() => {
+                  playTravelSfx();
+                  onSelectSpike(sp.id);
+                }}
+                className={`rounded-2xl border-2 p-4 text-left transition ${
+                  state.selectedSpike === sp.id
+                    ? 'border-[#142e32] bg-[#ffcf56] shadow-[0_4px_0_#142e32]'
+                    : 'border-[#c7d2c9] bg-white hover:border-[#142e32]'
+                }`}
+              >
+                <div className="text-sm font-extrabold text-[#142e32]">{sp.title}</div>
+                <div className="mt-1 text-xs font-medium text-[#355256]">{sp.desc}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Camp Quest Scrolls */}
+      <div className="space-y-3.5">
+        <div className="flex items-center justify-between">
+          <h3 className="font-pixel text-sm text-[#142e32]">
+            📜 CAMP 0{phase.id + 1} QUEST SCROLLS ({doneInPhase}/{phaseModules.length})
+          </h3>
+          <span className="text-xs font-medium text-[#4a666a]">
+            Click any quest scroll to open its Field Guide, Riddle &amp; Dungeon Trial
+          </span>
+        </div>
+
+        {phaseModules.map((mod, idx) => {
           const isOpen = openModuleId === mod.id;
           const prog = state.modules[mod.id];
           const complete = isModuleComplete(mod);
-          const vBadge = VERDICT_BADGE[mod.verdict];
+          const vPill = VERDICT_PILL[mod.verdict];
           const arenaDone = mod.arenaChallengeId
             ? Boolean(state.challenges[mod.arenaChallengeId]?.passed)
             : true;
@@ -206,142 +241,165 @@ export default function RoadmapView({
           return (
             <div
               key={mod.id}
-              className={`rounded-2xl border transition ${
-                complete
-                  ? 'border-emerald-500/40 bg-emerald-950/10'
-                  : 'border-slate-800 bg-slate-900/70'
+              className={`rpg-card overflow-hidden transition ${
+                complete ? 'bg-[#f1fbf5]' : 'bg-[#fffdf8]'
               }`}
             >
               <button
-                onClick={() => setOpenModuleId(isOpen ? null : mod.id)}
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  setOpenModuleId(isOpen ? null : mod.id);
+                }}
                 className="flex w-full items-center justify-between gap-4 p-5 text-left"
               >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs text-slate-400">{mod.id}</span>
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${vBadge.cls}`}
-                    >
-                      {vBadge.label}
-                    </span>
-                    <span className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-0.5 text-[11px] font-mono text-slate-300">
-                      {ZONE_BADGE[mod.aiZone]}
-                    </span>
-                    {mod.iitmLink && (
-                      <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] text-sky-300">
-                        {mod.iitmLink}
-                      </span>
-                    )}
+                <div className="flex items-start gap-3.5">
+                  <div
+                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#142e32] font-pixel text-xs font-bold ${
+                      complete
+                        ? 'bg-[#a6e22e] text-[#142e32]'
+                        : 'bg-[#f4efe2] text-[#142e32]'
+                    }`}
+                  >
+                    {complete ? '✓' : `Q${idx + 1}`}
                   </div>
-                  <h3 className="text-base font-semibold text-white">{mod.title}</h3>
-                  <p className="text-xs text-slate-400">{mod.summary}</p>
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-pixel text-[10px] text-[#567175]">{mod.id}</span>
+                      <span
+                        className={`rounded-md border px-2 py-0.5 font-pixel text-[9px] ${vPill.cls}`}
+                      >
+                        {vPill.label}
+                      </span>
+                      <span className="rounded-md border border-[#c7d2c9] bg-[#f8f5ec] px-2 py-0.5 font-pixel text-[9px] text-[#142e32]">
+                        {mod.aiZone === 'cold'
+                          ? '0% AI COLD'
+                          : mod.aiZone === 'socratic'
+                          ? 'SOCRATIC HINT'
+                          : 'SPEC-SUPERVISED'}
+                      </span>
+                    </div>
+                    <h4 className="text-base font-extrabold text-[#142e32]">{mod.title}</h4>
+                    <p className="text-xs font-medium text-[#4a666a]">{mod.summary}</p>
+                  </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-3">
+                <div className="flex shrink-0 items-center gap-2">
                   {complete ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-300">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Verified
+                    <span className="rounded-lg border-2 border-[#142e32] bg-[#a6e22e] px-2.5 py-1 font-pixel text-[10px] font-bold text-[#142e32]">
+                      +50 XP ★
                     </span>
                   ) : (
-                    <span className="text-xs font-mono text-slate-500">Open</span>
+                    <span className="font-pixel text-[10px] text-[#0b6b58]">OPEN</span>
                   )}
                   {isOpen ? (
-                    <ChevronUp className="h-4 w-4 text-slate-400" />
+                    <ChevronUp className="h-5 w-5 text-[#142e32]" />
                   ) : (
-                    <ChevronDown className="h-4 w-4 text-slate-400" />
+                    <ChevronDown className="h-5 w-5 text-[#142e32]" />
                   )}
                 </div>
               </button>
 
               {isOpen && (
-                <div className="space-y-5 border-t border-slate-800/80 p-5">
-                  {/* Canonical Resource + Deliverable */}
+                <div className="space-y-5 border-t-2 border-[#e5e0d0] bg-[#faf7ef] p-5">
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
-                      <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                        Single Canonical Resource (Zero Duplicates)
+                    {/* Canonical Training Scroll */}
+                    <div className="rounded-2xl border-2 border-[#142e32] bg-[#132c30] p-4 text-white">
+                      <div className="font-pixel text-[10px] text-[#ffcf56]">
+                        📖 PRIMARY TRAINING SCROLL
                       </div>
+                      <div className="mt-1.5 text-base font-bold text-white">
+                        {mod.primaryResource.title}
+                      </div>
+                      <p className="mt-1 text-xs text-[#cde3df]">
+                        {mod.primaryResource.provider} • {mod.primaryResource.note}
+                      </p>
                       <a
                         href={mod.primaryResource.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-300 hover:text-emerald-200"
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-xl border-2 border-[#142e32] bg-[#a6e22e] px-3.5 py-1.5 text-xs font-extrabold text-[#142e32] hover:bg-[#b8f046]"
                       >
-                        {mod.primaryResource.title}
+                        Open Resource Scroll
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
-                      <div className="mt-0.5 text-xs text-slate-400">
-                        {mod.primaryResource.provider} • {mod.primaryResource.note}
-                      </div>
-                      <div className="mt-2 text-[11px] font-mono text-slate-500">
-                        Replaces v1 IDs: {mod.legacyIds}
-                      </div>
                     </div>
 
-                    <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
-                      <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-400">
-                        Required Proof-of-Work Deliverable
+                    {/* Quest Objective & Linked Dungeon Monster */}
+                    <div className="rounded-2xl border-2 border-[#142e32] bg-white p-4 flex flex-col justify-between">
+                      <div>
+                        <div className="font-pixel text-[10px] text-[#0b6b58]">
+                          ⚔️ PROOF-OF-WORK OBJECTIVE
+                        </div>
+                        <p className="mt-1.5 text-xs font-semibold leading-relaxed text-[#142e32]">
+                          {mod.deliverable}
+                        </p>
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-200">
-                        {mod.deliverable}
-                      </p>
                       {mod.arenaChallengeId && (
                         <button
-                          onClick={() => onOpenArena(mod.arenaChallengeId!)}
-                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+                          type="button"
+                          onClick={() => {
+                            playClickSfx();
+                            onOpenArena(mod.arenaChallengeId!);
+                          }}
+                          className="rpg-btn-gold mt-3 inline-flex items-center gap-1.5 self-start px-3.5 py-2 text-xs"
                         >
-                          <Terminal className="h-3.5 w-3.5" />
+                          <Swords className="h-3.5 w-3.5" />
                           {arenaDone
-                            ? `Arena ${mod.arenaChallengeId} Passed ✓ (Re-open)`
-                            : `Solve Required ${mod.arenaChallengeId} in Cold Arena`}
+                            ? `Dungeon ${mod.arenaChallengeId} Defeated ✓`
+                            : `Fight Required Monster (${mod.arenaChallengeId})`}
                         </button>
                       )}
                     </div>
                   </div>
 
-                  {/* Production Engineering Scenario Check */}
-                  <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
+                  {/* Guardian Riddle (4-Option Engineering Scenario) */}
+                  <div className="rounded-2xl border-2 border-[#142e32] bg-white p-4">
                     <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-sky-400">
+                      <span className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#0f5499]">
                         <Shield className="h-3.5 w-3.5" />
-                        Engineering Judgment Check
+                        GUARDIAN ENGINEERING RIDDLE
                       </span>
                       {prog?.scenarioPassed && (
-                        <span className="text-xs font-medium text-emerald-400">
-                          ✓ Scenario Cleared
+                        <span className="inline-flex items-center gap-1 font-pixel text-[10px] text-[#0b6b58]">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          RIDDLE SOLVED
                         </span>
                       )}
                     </div>
-                    <p className="mt-2 text-sm font-medium text-white">
+                    <p className="mt-2 text-sm font-extrabold text-[#142e32]">
                       {mod.scenario.question}
                     </p>
                     <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {mod.scenario.options.map((opt, idx) => {
-                        const isPicked = picked === idx;
-                        const isRight = idx === mod.scenario.correctIndex;
-                        let style =
-                          'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700';
+                      {mod.scenario.options.map((opt, cIdx) => {
+                        const isPicked = picked === cIdx;
+                        const isRight = cIdx === mod.scenario.correctIndex;
+                        let cls =
+                          'border-[#c7d2c9] bg-[#faf7ef] text-[#142e32] hover:border-[#142e32]';
                         if (picked !== undefined) {
                           if (isRight) {
-                            style = 'border-emerald-500/60 bg-emerald-950/30 text-emerald-200';
+                            cls = 'border-[#0b6b58] bg-[#dff3e8] text-[#093d32] font-bold';
                           } else if (isPicked) {
-                            style = 'border-rose-500/60 bg-rose-950/30 text-rose-200';
+                            cls = 'border-[#c0392b] bg-[#fde8e6] text-[#7c1d13]';
                           }
                         }
                         return (
                           <button
-                            key={idx}
+                            key={cIdx}
+                            type="button"
                             onClick={() => {
-                              setSelectedChoice((prev) => ({ ...prev, [mod.id]: idx }));
-                              if (idx === mod.scenario.correctIndex) {
+                              setSelectedChoice((prev) => ({ ...prev, [mod.id]: cIdx }));
+                              if (cIdx === mod.scenario.correctIndex) {
+                                playQuestClearSfx();
                                 onPassScenario(mod.id);
+                              } else {
+                                playDamageSfx();
                               }
                             }}
-                            className={`rounded-lg border p-3 text-left text-xs leading-relaxed transition ${style}`}
+                            className={`rounded-xl border-2 p-3 text-left text-xs leading-relaxed transition ${cls}`}
                           >
-                            <span className="mr-1.5 font-mono font-bold">
-                              {['A', 'B', 'C', 'D'][idx]}.
+                            <span className="mr-1.5 font-pixel">
+                              {['A', 'B', 'C', 'D'][cIdx]}.
                             </span>
                             {opt}
                           </button>
@@ -349,39 +407,41 @@ export default function RoadmapView({
                       })}
                     </div>
                     {picked !== undefined && (
-                      <p className="mt-3 text-xs leading-relaxed text-slate-300">
-                        <strong className="text-white">Why:</strong> {mod.scenario.explanation}
+                      <p className="mt-3 rounded-xl bg-[#f4efe2] p-3 text-xs font-medium text-[#142e32]">
+                        <strong>Lore Explanation:</strong> {mod.scenario.explanation}
                       </p>
                     )}
                   </div>
 
-                  {/* Socratic Coach Prompt + Proof Submission */}
+                  {/* Sage Prompt + Claim Quest Reward */}
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
+                    <div className="rounded-2xl border-2 border-[#c7d2c9] bg-white p-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-purple-300">
-                          Socratic AI Drill Prompt (Use After Cold Attempt)
+                        <span className="font-pixel text-[10px] text-[#5e2ca5]">
+                          🧙‍♂️ SOCRATIC SAGE PROMPT
                         </span>
                         <button
+                          type="button"
                           onClick={async () => {
+                            playClickSfx();
                             await navigator.clipboard.writeText(mod.socraticPrompt);
                             setCopiedId(mod.id);
                             window.setTimeout(() => setCopiedId(null), 2000);
                           }}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                          className="rpg-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
                         >
                           <Copy className="h-3 w-3" />
-                          {copiedId === mod.id ? 'Copied ✓' : 'Copy'}
+                          {copiedId === mod.id ? 'Copied!' : 'Copy Scroll'}
                         </button>
                       </div>
-                      <p className="mt-2 text-xs italic leading-relaxed text-slate-300">
+                      <p className="mt-2 text-xs italic leading-relaxed text-[#355256]">
                         &ldquo;{mod.socraticPrompt}&rdquo;
                       </p>
                     </div>
 
-                    <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-4 space-y-2.5">
-                      <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-400">
-                        Lock Proof-of-Work Link / Commit / Verification Note
+                    <div className="rounded-2xl border-2 border-[#142e32] bg-white p-4 space-y-2.5">
+                      <div className="font-pixel text-[10px] text-[#0b6b58]">
+                        🏆 CLAIM QUEST REWARD (+50 XP)
                       </div>
                       <input
                         type="text"
@@ -389,28 +449,26 @@ export default function RoadmapView({
                         onChange={(e) =>
                           setProofDrafts((prev) => ({ ...prev, [mod.id]: e.target.value }))
                         }
-                        placeholder="GitHub commit URL, benchmark metric, or local repo path..."
-                        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                        placeholder="Paste GitHub commit, repo link, or what you tested unaided..."
+                        className="w-full rounded-xl border-2 border-[#c7d2c9] bg-[#faf7ef] px-3 py-2 text-xs text-[#142e32] focus:border-[#142e32] focus:outline-none"
                       />
                       <button
+                        type="button"
                         disabled={
                           !(prog?.scenarioPassed || picked === mod.scenario.correctIndex) ||
                           !arenaDone ||
                           proofVal.trim().length < 10
                         }
-                        onClick={() => onCompleteModule(mod, proofVal.trim())}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-40"
+                        onClick={() => {
+                          onCompleteModule(mod, proofVal.trim());
+                          playQuestClearSfx();
+                          spawnPixelConfetti();
+                        }}
+                        className="rpg-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
                       >
                         <Sparkles className="h-3.5 w-3.5" />
-                        {complete ? 'Update Proof Note' : 'Verify & Complete Module'}
+                        {complete ? 'Update Quest Log' : 'Complete Quest • +50 XP'}
                       </button>
-                      {(!arenaDone || !prog?.scenarioPassed) && (
-                        <div className="text-[11px] text-slate-400">
-                          Requires: {mod.arenaChallengeId && !arenaDone ? `Pass ${mod.arenaChallengeId} in Arena • ` : ''}
-                          {!prog?.scenarioPassed ? 'Pass Engineering Judgment Check • ' : ''}
-                          10+ char proof note.
-                        </div>
-                      )}
                     </div>
                   </div>
                 </div>

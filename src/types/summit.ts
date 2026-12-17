@@ -200,5 +200,6 @@ export interface SummitState {
   leads: IncomeLead[];
   sundayTests: SundayTestEntry[];
   voiceLogs: VoiceRecordingMeta[];
+  bossProofs?: Record<number, string>;
   pinHash?: string;
 }
