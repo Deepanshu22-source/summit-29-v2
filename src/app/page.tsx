@@ -228,14 +228,16 @@ export default function HomePage() {
     return xp;
   }, [state]);
 
-  const maxXp = ALL_SKILLS.length * 25 + 10 * 100; // 146 * 25 + 1000 = 4,650 XP
+  const maxXp = ALL_SKILLS.length * 25 + 10 * 100; // 4,650 XP
   const studyingCount = useMemo(
     () => ALL_SKILLS.filter((s) => state.skillStatus[s.id] === 'studying').length,
     [state.skillStatus]
   );
 
   const todayBlocks = state.dailySchedules[todayKey] || [];
-  const todayRemainingCount = todayBlocks.filter((b) => !b.done).length;
+  const todayDoneCount = todayBlocks.filter((b) => b.done).length;
+  const todayBadge =
+    todayBlocks.length > 0 ? `${todayDoneCount}/${todayBlocks.length}` : undefined;
 
   const playerTitle = TITLES[Math.min(TITLES.length - 1, Math.floor(totalXp / 450))];
 
@@ -247,16 +249,18 @@ export default function HomePage() {
     );
   }
 
-  const navItems: { id: TabId; label: string; icon: React.ReactNode; badge?: string | number }[] = [
+  const desktopNavItems: {
+    id: TabId;
+    label: string;
+    icon: React.ReactNode;
+    badge?: string | number;
+  }[] = [
     { id: 'map', label: 'Mountain Map', icon: <Compass className="h-4 w-4" /> },
     {
       id: 'today',
       label: 'Today’s Plan',
       icon: <Sun className="h-4 w-4" />,
-      badge:
-        todayBlocks.length > 0
-          ? `${todayBlocks.length - todayRemainingCount}/${todayBlocks.length}`
-          : undefined,
+      badge: todayBadge,
     },
     { id: 'sprints', label: '1-by-1 Sprints', icon: <Zap className="h-4 w-4" /> },
     { id: 'subjects', label: 'Guides (14)', icon: <BookOpen className="h-4 w-4" /> },
@@ -269,25 +273,49 @@ export default function HomePage() {
     },
   ];
 
+  const mobileBottomItems: {
+    id: TabId;
+    shortLabel: string;
+    icon: React.ReactNode;
+    badge?: string | number;
+  }[] = [
+    { id: 'map', shortLabel: 'Map', icon: <Compass className="h-4 w-4" /> },
+    {
+      id: 'today',
+      shortLabel: 'Today',
+      icon: <Sun className="h-4 w-4" />,
+      badge: todayBadge,
+    },
+    { id: 'sprints', shortLabel: 'Sprints', icon: <Zap className="h-4 w-4" /> },
+    { id: 'subjects', shortLabel: 'Guides', icon: <BookOpen className="h-4 w-4" /> },
+    { id: 'all-skills', shortLabel: '146 Skills', icon: <Layers className="h-4 w-4" /> },
+  ];
+
   const isModalSkillScheduledToday = Boolean(
-    modalSkill &&
-      todayBlocks.some((it) => it.linkedSkillId === modalSkill.id)
+    modalSkill && todayBlocks.some((it) => it.linkedSkillId === modalSkill.id)
   );
 
   return (
-    <div className="min-h-screen pb-14">
-      {/* Classic Game Top HUD */}
+    <div className="min-h-screen pb-24 lg:pb-14">
+      {/* Slim 1-Row Mobile Top HUD / Full Desktop Top HUD */}
       <header className="sticky top-0 z-30 border-b-[3px] border-[#142e32] bg-[#fffdf8]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
+          {/* Brand Logo */}
           <button
             type="button"
             onClick={() => {
               playClickSfx();
               setTab('map');
             }}
-            className="flex items-center gap-2.5 text-left"
+            className="flex min-w-0 items-center gap-2 text-left"
           >
-            <svg width="38" height="32" viewBox="0 0 44 36" aria-hidden="true">
+            <svg
+              width="34"
+              height="28"
+              viewBox="0 0 44 36"
+              aria-hidden="true"
+              className="shrink-0"
+            >
               <path fill="#142e32" d="M0 34 15 8l14 26z" />
               <path fill="#0b6b58" d="M2 34 15 11l12 23z" />
               <path fill="#fffdf8" d="M15 11l-4 7 4-2 4 2z" />
@@ -295,18 +323,19 @@ export default function HomePage() {
               <path fill="#2b9473" d="M18 34 29 7l13 27z" />
               <path fill="#ffcf56" d="M29 1v9l8-4.5z" />
             </svg>
-            <div>
-              <div className="font-pixel text-base font-bold tracking-tight text-[#142e32]">
+            <div className="min-w-0">
+              <div className="truncate font-pixel text-sm sm:text-base font-bold tracking-tight text-[#142e32]">
                 SUMMIT <span className="text-[#0b6b58]">29</span>
               </div>
-              <div className="font-pixel text-[9px] text-[#567175]">
-                {playerTitle} • UDS 3.0 + IITM BS
+              <div className="truncate font-pixel text-[8px] sm:text-[9px] text-[#567175]">
+                {playerTitle}
               </div>
             </div>
           </button>
 
-          <nav className="flex flex-wrap items-center gap-1.5">
-            {navItems.map((item) => {
+          {/* Desktop Only Horizontal Nav (Hidden on Mobile/Tablet so header stays 1 slim row!) */}
+          <nav className="hidden lg:flex items-center gap-1.5">
+            {desktopNavItems.map((item) => {
               const active = tab === item.id;
               return (
                 <button
@@ -338,8 +367,32 @@ export default function HomePage() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          {/* Right Compact Controls: PWA + Save (Mobile) + Mute + XP */}
+          <div className="flex shrink-0 items-center gap-1.5">
             <PwaHudControls />
+
+            {/* Mobile/Tablet Save & Checkpoints Icon Button */}
+            <button
+              type="button"
+              onClick={() => {
+                playClickSfx();
+                setTab('save');
+              }}
+              className={`relative flex lg:hidden h-8 w-8 items-center justify-center rounded-xl border-2 border-[#142e32] transition ${
+                tab === 'save'
+                  ? 'bg-[#0b6b58] text-white shadow-[0_2px_0_#142e32]'
+                  : 'bg-[#faf7ef] text-[#142e32] hover:bg-white'
+              }`}
+              title="Checkpoints & Backup Save"
+              aria-label="Checkpoints & Backup Save"
+            >
+              <Backpack className="h-4 w-4" />
+              {studyingCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#142e32] bg-[#ffcf56] px-1 font-pixel text-[8px] font-bold text-[#142e32]">
+                  {studyingCount}
+                </span>
+              )}
+            </button>
 
             <button
               type="button"
@@ -349,16 +402,25 @@ export default function HomePage() {
                 setSfxMuted(next);
                 if (!next) playClickSfx();
               }}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#142e32] bg-[#faf7ef] text-[#142e32] hover:bg-white"
+              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border-2 border-[#142e32] bg-[#faf7ef] text-[#142e32] hover:bg-white"
               title={muted ? 'Unmute 8-bit SFX' : 'Mute 8-bit SFX'}
             >
-              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              {muted ? (
+                <VolumeX className="h-4 w-4" />
+              ) : (
+                <Volume2 className="h-4 w-4" />
+              )}
             </button>
 
-            <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#142e32] bg-[#ffcf56] px-3 py-1.5 shadow-[0_3px_0_#142e32]">
-              <Star className="h-4 w-4 fill-[#142e32] text-[#142e32]" />
-              <span className="font-pixel text-xs font-bold text-[#142e32]">
-                {totalXp.toLocaleString('en-IN')} / {maxXp.toLocaleString('en-IN')} XP
+            <div className="flex items-center gap-1 rounded-xl border-2 border-[#142e32] bg-[#ffcf56] px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-[0_2px_0_#142e32] sm:shadow-[0_3px_0_#142e32]">
+              <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-[#142e32] text-[#142e32]" />
+              <span className="font-pixel text-[10px] sm:text-xs font-bold text-[#142e32]">
+                {totalXp.toLocaleString('en-IN')}
+                <span className="hidden sm:inline">
+                  {' '}
+                  / {maxXp.toLocaleString('en-IN')}
+                </span>{' '}
+                XP
               </span>
             </div>
           </div>
@@ -366,7 +428,7 @@ export default function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+      <main className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
         {tab === 'map' && (
           <ExpeditionMapScreen
             state={state}
@@ -431,10 +493,48 @@ export default function HomePage() {
         )}
       </main>
 
-      {/* Bottom-Right RPG Toast Notification */}
+      {/* Fixed Mobile Bottom RPG Tab Dock (1-Thumb Instant Access, Hidden on Desktop) */}
+      <nav
+        aria-label="Mobile Bottom Navigation"
+        className="fixed bottom-0 inset-x-0 z-40 border-t-[3px] border-[#142e32] bg-[#fffdf8]/98 backdrop-blur lg:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <div className="mx-auto grid max-w-md grid-cols-5 gap-1 px-2 py-1.5">
+          {mobileBottomItems.map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  setTab(item.id);
+                }}
+                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1 py-1.5 transition ${
+                  active
+                    ? 'border-[#142e32] bg-[#0b6b58] text-white shadow-[0_2px_0_#142e32]'
+                    : 'border-transparent text-[#355256] hover:bg-[#f4efe2]'
+                }`}
+              >
+                {item.icon}
+                <span className="truncate font-pixel text-[8px] font-bold tracking-tight">
+                  {item.shortLabel}
+                </span>
+                {item.badge !== undefined && (
+                  <span className="absolute -right-0.5 -top-1 rounded-full border border-[#142e32] bg-[#ffcf56] px-1 font-pixel text-[7px] font-bold text-[#142e32]">
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Bottom-Right RPG Toast Notification (Raised above Mobile Bottom Dock) */}
       {toastMsg && (
-        <div className="fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-2xl border-2 border-[#142e32] bg-[#132c30] px-4 py-3 text-xs font-extrabold text-white shadow-[0_4px_0_#142e32]">
-          <span>☀️ {toastMsg}</span>
+        <div className="fixed bottom-20 lg:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-40 flex items-center justify-between gap-3 rounded-2xl border-2 border-[#142e32] bg-[#132c30] px-4 py-3 text-xs font-extrabold text-white shadow-[0_4px_0_#142e32]">
+          <span className="truncate">☀️ {toastMsg}</span>
           <button
             type="button"
             onClick={() => {
@@ -442,9 +542,9 @@ export default function HomePage() {
               setToastMsg(null);
               setTab('today');
             }}
-            className="rounded-lg border border-[#142e32] bg-[#ffcf56] px-2.5 py-1 font-pixel text-[9px] text-[#142e32]"
+            className="shrink-0 rounded-lg border border-[#142e32] bg-[#ffcf56] px-2.5 py-1 font-pixel text-[9px] text-[#142e32]"
           >
-            OPEN TODAY →
+            TODAY →
           </button>
         </div>
       )}

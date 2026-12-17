@@ -339,18 +339,19 @@ export default function TodayScheduleScreen({
             </h1>
           </div>
 
-          {/* Date Controls (Yesterday / Today / Tomorrow) */}
-          <div className="flex flex-wrap items-center gap-1.5">
+          {/* Date Controls (Single Clean Row on Mobile & Desktop) */}
+          <div className="flex w-full sm:w-auto items-center justify-between sm:justify-start gap-1.5">
             <button
               type="button"
               onClick={() => {
                 playClickSfx();
                 onSelectDateKey(shiftDateKey(selectedDateKey, -1));
               }}
-              className="inline-flex items-center gap-1 rounded-xl border-2 border-[#3d6b70] bg-[#0b1b1e] px-3 py-1.5 text-xs font-bold text-[#cde3df] hover:text-white"
+              className="inline-flex items-center justify-center gap-1 rounded-xl border-2 border-[#3d6b70] bg-[#0b1b1e] px-2.5 py-1.5 text-xs font-bold text-[#cde3df] hover:text-white"
+              aria-label="Previous Day"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
-              Prev
+              <ChevronLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">Prev</span>
             </button>
 
             <button
@@ -359,7 +360,7 @@ export default function TodayScheduleScreen({
                 playClickSfx();
                 onSelectDateKey(todayKey);
               }}
-              className={`inline-flex items-center gap-1 rounded-xl border-2 px-3 py-1.5 font-pixel text-[10px] font-bold ${
+              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 rounded-xl border-2 px-3 py-1.5 font-pixel text-[10px] font-bold ${
                 isToday
                   ? 'border-[#142e32] bg-[#ffcf56] text-[#142e32]'
                   : 'border-[#3d6b70] bg-[#0b1b1e] text-[#cde3df] hover:text-white'
@@ -375,7 +376,7 @@ export default function TodayScheduleScreen({
                 playClickSfx();
                 onSelectDateKey(tomorrowKey);
               }}
-              className={`inline-flex items-center gap-1 rounded-xl border-2 px-3 py-1.5 font-pixel text-[10px] font-bold ${
+              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 rounded-xl border-2 px-3 py-1.5 font-pixel text-[10px] font-bold ${
                 isTomorrow
                   ? 'border-[#142e32] bg-[#ffcf56] text-[#142e32]'
                   : 'border-[#3d6b70] bg-[#0b1b1e] text-[#cde3df] hover:text-white'
@@ -390,40 +391,41 @@ export default function TodayScheduleScreen({
                 playClickSfx();
                 onSelectDateKey(shiftDateKey(selectedDateKey, 1));
               }}
-              className="inline-flex items-center gap-1 rounded-xl border-2 border-[#3d6b70] bg-[#0b1b1e] px-3 py-1.5 text-xs font-bold text-[#cde3df] hover:text-white"
+              className="inline-flex items-center justify-center gap-1 rounded-xl border-2 border-[#3d6b70] bg-[#0b1b1e] px-2.5 py-1.5 text-xs font-bold text-[#cde3df] hover:text-white"
+              aria-label="Next Day"
             >
-              Next
-              <ChevronRight className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Next</span>
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Daily Capacity & Progress Bar */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border-2 border-[#142e32] bg-[#0b1b1e] p-3.5">
-            <div className="font-pixel text-[9px] text-[#b8dad5]">
-              PLANNED HOURS (13H REALISTIC CAP)
+        {/* Daily Capacity & Progress Bar (Compact 2-col on mobile, 3-col on desktop) */}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="rounded-2xl border-2 border-[#142e32] bg-[#0b1b1e] p-3">
+            <div className="font-pixel text-[8px] sm:text-[9px] text-[#b8dad5]">
+              PLANNED (13H CAP)
             </div>
             <div
-              className={`mt-1 font-pixel text-base font-bold ${
+              className={`mt-1 font-pixel text-xs sm:text-base font-bold ${
                 totalHours > 13 ? 'text-[#ff8f6b]' : 'text-[#ffcf56]'
               }`}
             >
-              {totalHours.toFixed(1)} hrs{' '}
-              {totalHours > 13 ? '• OVER 13H CAP!' : '• REALISTIC'}
+              {totalHours.toFixed(1)}h{' '}
+              {totalHours > 13 ? '• OVER CAP' : '• OK'}
             </div>
           </div>
 
-          <div className="rounded-2xl border-2 border-[#142e32] bg-[#0b1b1e] p-3.5">
-            <div className="font-pixel text-[9px] text-[#b8dad5]">
-              HOURS COMPLETED TODAY
+          <div className="rounded-2xl border-2 border-[#142e32] bg-[#0b1b1e] p-3">
+            <div className="font-pixel text-[8px] sm:text-[9px] text-[#b8dad5]">
+              COMPLETED
             </div>
-            <div className="mt-1 font-pixel text-base font-bold text-[#a6e22e]">
-              {completedHours.toFixed(1)} / {totalHours.toFixed(1)} hrs
+            <div className="mt-1 font-pixel text-xs sm:text-base font-bold text-[#a6e22e]">
+              {completedHours.toFixed(1)} / {totalHours.toFixed(1)}h
             </div>
           </div>
 
-          <div className="rounded-2xl border-2 border-[#142e32] bg-[#0b1b1e] p-3.5 space-y-1.5">
+          <div className="col-span-2 sm:col-span-1 rounded-2xl border-2 border-[#142e32] bg-[#0b1b1e] p-3 space-y-1.5">
             <div className="flex justify-between font-pixel text-[9px] text-[#b8dad5]">
               <span>BLOCKS CLEARED</span>
               <span>
