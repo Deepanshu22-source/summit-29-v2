@@ -53,8 +53,8 @@ const TITLES = [
 export default function HomePage() {
   const [hydrated, setHydrated] = useState(false);
   const [state, setState] = useState<RoadmapSaveState>(DEFAULT_ROADMAP_STATE);
-  const [todayKey, setTodayKey] = useState<string>('2026-12-17');
-  const [selectedDateKey, setSelectedDateKey] = useState<string>('2026-12-17');
+  const [todayKey, setTodayKey] = useState<string>('2026-12-18');
+  const [selectedDateKey, setSelectedDateKey] = useState<string>('2026-12-18');
   const [selectedCampId, setSelectedCampId] = useState<number>(0);
   const [tab, setTab] = useState<TabId>('map');
   const [modalSkill, setModalSkill] = useState<RoadmapSkill | null>(null);

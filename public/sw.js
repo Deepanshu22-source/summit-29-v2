@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'summit29-pwa-v3';
+const CACHE_VERSION = 'summit29-pwa-v4';
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
