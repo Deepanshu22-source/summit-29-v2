@@ -1,447 +1,150 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import TodayView from '@/components/TodayView';
-import ArenaView from '@/components/ArenaView';
-import RoadmapView from '@/components/RoadmapView';
-import EnglishLabView from '@/components/EnglishLabView';
-import CareerIitmView from '@/components/CareerIitmView';
-import VaultView from '@/components/VaultView';
-import { CODING_CHALLENGES } from '@/data/challenges';
+import ExpeditionMapScreen from '@/components/ExpeditionMapScreen';
+import WholeSubjectsScreen from '@/components/WholeSubjectsScreen';
+import AllSkillsDirectoryScreen from '@/components/AllSkillsDirectoryScreen';
+import SaveAndCheckpointsScreen from '@/components/SaveAndCheckpointsScreen';
+import SkillDetailModal from '@/components/SkillDetailModal';
+import { ALL_SKILLS } from '@/data/softSkills';
+import { isSfxMuted, playClickSfx, setSfxMuted } from '@/lib/gameSfx';
 import {
-  isSfxMuted,
-  playClickSfx,
-  setSfxMuted,
-} from '@/lib/gameSfx';
-import {
-  addDaysIso,
-  DEFAULT_STATE,
-  loadSummitState,
-  saveSummitState,
-  scheduleOrAdvanceSrs,
-  sha256Hex,
-  todayIso,
-} from '@/lib/storage';
-import {
-  CGPAState,
-  CodingChallenge,
-  DepthSpike,
-  IncomeLead,
-  MistakeCategory,
-  ModuleSkill,
-  SummitState,
-  SundayTestEntry,
-  VoiceRecordingMeta,
-} from '@/types/summit';
+  DEFAULT_ROADMAP_STATE,
+  loadRoadmapState,
+  saveRoadmapState,
+} from '@/lib/roadmapStorage';
+import { RoadmapSaveState, RoadmapSkill, SkillStatus } from '@/types/roadmap';
 import {
   Backpack,
+  BookOpen,
   Compass,
-  Lock,
-  Mic,
-  ScrollText,
+  Layers,
   Star,
-  Swords,
-  Tent,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 
-type TabKey = 'today' | 'roadmap' | 'arena' | 'english' | 'career' | 'vault';
+type TabId = 'map' | 'subjects' | 'all-skills' | 'save';
 
-const PLAYER_TITLES = [
-  'Lv.1 Trail Novice',
-  'Lv.2 Python Scout',
-  'Lv.3 Schema Ranger',
-  'Lv.4 Service Knight',
-  'Lv.5 Systems Vanguard',
-  'Lv.6 Gradient Sage',
-  'Lv.7 Agent Architect',
-  'Lv.8 Summit Legend',
+const TITLES = [
+  'Lv.1 Basecamp Explorer',
+  'Lv.2 Python & SQL Ranger',
+  'Lv.3 Backend & Data Builder',
+  'Lv.4 Algorithms & Systems Knight',
+  'Lv.5 Machine Learning Architect',
+  'Lv.6 Deep Learning Scientist',
+  'Lv.7 Agentic AI Engineer',
+  'Lv.8 Production MLOps Master',
+  'Lv.9 Summit Gate Gladiator',
+  'Lv.10 Summit 2029 Legend',
 ];
 
 export default function HomePage() {
   const [hydrated, setHydrated] = useState(false);
-  const [today, setToday] = useState<string>('2026-12-17');
-  const [state, setState] = useState<SummitState>(DEFAULT_STATE);
-  const [tab, setTab] = useState<TabKey>('today');
-  const [arenaTargetId, setArenaTargetId] = useState<string | undefined>(undefined);
+  const [state, setState] = useState<RoadmapSaveState>(DEFAULT_ROADMAP_STATE);
+  const [selectedCampId, setSelectedCampId] = useState<number>(0);
+  const [tab, setTab] = useState<TabId>('map');
+  const [modalSkill, setModalSkill] = useState<RoadmapSkill | null>(null);
   const [muted, setMuted] = useState<boolean>(false);
 
-  const [unlocked, setUnlocked] = useState<boolean>(true);
-  const [pinEntry, setPinEntry] = useState<string>('');
-  const [pinError, setPinError] = useState<boolean>(false);
-
   useEffect(() => {
-    setToday(todayIso());
-    setMuted(isSfxMuted());
-    const loaded = loadSummitState();
+    const loaded = loadRoadmapState();
     setState(loaded);
-    if (loaded.pinHash) {
-      setUnlocked(false);
-    }
+    setSelectedCampId(loaded.activeCampId || 0);
+    setMuted(isSfxMuted());
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
-    saveSummitState(state);
+    saveRoadmapState(state);
   }, [state, hydrated]);
 
-  const handleToggleDaily = useCallback(
-    (date: string, field: 'cold' | 'college' | 'english') => {
-      setState((prev) => {
-        const cur = prev.dailyChecks[date] || {
-          cold: false,
-          college: false,
-          english: false,
-        };
-        return {
-          ...prev,
-          dailyChecks: {
-            ...prev.dailyChecks,
-            [date]: { ...cur, [field]: !cur[field] },
-          },
-        };
-      });
-    },
-    []
-  );
-
-  const handleLogHabitToday = useCallback((habitId: string) => {
-    const now = todayIso();
-    setState((prev) => {
-      const existing = prev.habitLogs[habitId] || [];
-      if (existing.includes(now)) return prev;
-      return {
-        ...prev,
-        habitLogs: {
-          ...prev.habitLogs,
-          [habitId]: [...existing, now],
-        },
-      };
-    });
-  }, []);
-
-  const handleClaimBoss = useCallback((phaseId: number, proof: string) => {
+  const handleChangeStatus = useCallback((skillId: string, next: SkillStatus) => {
     setState((prev) => ({
       ...prev,
-      bossProofs: {
-        ...(prev.bossProofs || {}),
-        [phaseId]: proof,
+      skillStatus: {
+        ...prev.skillStatus,
+        [skillId]: next,
       },
     }));
   }, []);
 
-  const handleRecordChallengeAttempt = useCallback(
-    (challenge: CodingChallenge, code: string, passed: boolean) => {
-      const now = todayIso();
-      setState((prev) => {
-        const old = prev.challenges[challenge.id];
-        const nextProg = {
-          passed: Boolean(old?.passed || passed),
-          attempts: (old?.attempts || 0) + 1,
-          lastCode: code,
-          firstPassedAt: old?.firstPassedAt || (passed ? now : undefined),
-          lastPassedAt: passed ? now : old?.lastPassedAt,
-        };
-        const nextSrs = { ...prev.srs };
-        if (passed || nextSrs[challenge.id]) {
-          nextSrs[challenge.id] = scheduleOrAdvanceSrs(
-            nextSrs[challenge.id],
-            challenge.id,
-            'challenge',
-            `${challenge.id}: ${challenge.title}`,
-            passed,
-            now
-          );
-        }
-        return {
-          ...prev,
-          challenges: {
-            ...prev.challenges,
-            [challenge.id]: nextProg,
-          },
-          srs: nextSrs,
-        };
-      });
-    },
-    []
-  );
-
-  const handleAddMistake = useCallback(
-    (topic: string, category: MistakeCategory, whatFailed: string, fixRule: string) => {
-      const now = todayIso();
-      const id = `m-${Date.now()}`;
-      setState((prev) => ({
-        ...prev,
-        mistakes: [
-          {
-            id,
-            createdAt: now,
-            topic,
-            category,
-            whatFailed,
-            fixRule,
-            retestedCold: false,
-          },
-          ...prev.mistakes,
-        ],
-        srs: {
-          ...prev.srs,
-          [id]: {
-            id,
-            kind: 'mistake',
-            title: `Mistake Retest: ${topic}`,
-            stage: 1,
-            dueDate: addDaysIso(now, 2),
-            lastReviewed: now,
-            failures: 1,
-          },
-        },
-      }));
-    },
-    []
-  );
-
-  const handleToggleMistakeRetested = useCallback((id: string) => {
-    const now = todayIso();
-    setState((prev) => {
-      const nextMistakes = prev.mistakes.map((m) =>
-        m.id === id ? { ...m, retestedCold: !m.retestedCold } : m
-      );
-      const target = nextMistakes.find((m) => m.id === id);
-      const nextSrs = { ...prev.srs };
-      if (target?.retestedCold && nextSrs[id]) {
-        nextSrs[id] = { ...nextSrs[id], stage: 3, lastReviewed: now };
-      }
-      return { ...prev, mistakes: nextMistakes, srs: nextSrs };
-    });
-  }, []);
-
-  const handlePassScenario = useCallback((moduleId: string) => {
+  const handleChangeNote = useCallback((skillId: string, note: string) => {
     setState((prev) => ({
       ...prev,
-      modules: {
-        ...prev.modules,
-        [moduleId]: {
-          scenarioPassed: true,
-          proofNote: prev.modules[moduleId]?.proofNote || '',
-          completedAt: prev.modules[moduleId]?.completedAt,
-        },
+      skillNotes: {
+        ...prev.skillNotes,
+        [skillId]: note,
       },
     }));
   }, []);
 
-  const handleCompleteModule = useCallback((mod: ModuleSkill, proofNote: string) => {
-    const now = todayIso();
+  const handleSetActiveHikerCamp = useCallback((campId: number) => {
+    setState((prev) => ({ ...prev, activeCampId: campId }));
+  }, []);
+
+  const handleClaimMilestone = useCallback((campId: number) => {
     setState((prev) => ({
       ...prev,
-      modules: {
-        ...prev.modules,
-        [mod.id]: {
-          scenarioPassed: true,
-          proofNote,
-          completedAt: prev.modules[mod.id]?.completedAt || now,
-        },
+      campMilestones: {
+        ...prev.campMilestones,
+        [campId]: true,
       },
     }));
   }, []);
 
-  const handleSaveVoiceMeta = useCallback((meta: VoiceRecordingMeta) => {
-    const now = todayIso();
-    setState((prev) => {
-      const curDay = prev.dailyChecks[now] || {
-        cold: false,
-        college: false,
-        english: false,
-      };
-      return {
-        ...prev,
-        voiceLogs: [meta, ...prev.voiceLogs],
-        dailyChecks: {
-          ...prev.dailyChecks,
-          [now]: { ...curDay, english: true },
-        },
-      };
-    });
-  }, []);
-
-  const handleDeleteVoiceMeta = useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      voiceLogs: prev.voiceLogs.filter((v) => v.id !== id),
-    }));
-  }, []);
-
-  const handleUpdateCgpa = useCallback((cgpa: CGPAState) => {
-    setState((prev) => ({ ...prev, cgpa }));
-  }, []);
-
-  const handleAddLead = useCallback((lead: IncomeLead) => {
-    setState((prev) => ({ ...prev, leads: [lead, ...prev.leads] }));
-  }, []);
-
-  const handleUpdateLeadStatus = useCallback(
-    (id: string, status: IncomeLead['status']) => {
-      setState((prev) => ({
-        ...prev,
-        leads: prev.leads.map((l) => (l.id === id ? { ...l, status } : l)),
-      }));
-    },
-    []
-  );
-
-  const handleDeleteLead = useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      leads: prev.leads.filter((l) => l.id !== id),
-    }));
-  }, []);
-
-  const handleAddSundayTest = useCallback((entry: SundayTestEntry) => {
-    const total =
-      entry.approachScore +
-      entry.correctnessScore +
-      entry.edgeCaseScore +
-      entry.englishScore;
-    setState((prev) => {
-      const nextSrs = { ...prev.srs };
-      if (total < 7) {
-        nextSrs[entry.id] = {
-          id: entry.id,
-          kind: 'mistake',
-          title: `48h Rematch (${total}/10): ${entry.taskTitle}`,
-          stage: 1,
-          dueDate: addDaysIso(entry.date, 2),
-          lastReviewed: entry.date,
-          failures: 1,
-        };
-      }
-      return {
-        ...prev,
-        sundayTests: [entry, ...prev.sundayTests],
-        srs: nextSrs,
-      };
-    });
-  }, []);
-
-  const verifiedXp = useMemo(() => {
+  const totalXp = useMemo(() => {
     let xp = 0;
-    for (const ch of CODING_CHALLENGES) {
-      if (state.challenges[ch.id]?.passed) xp += ch.xp;
+    for (const sk of ALL_SKILLS) {
+      if (state.skillStatus[sk.id] === 'done') xp += 25;
     }
-    for (const mod of Object.values(state.modules)) {
-      if (mod.completedAt) xp += 50;
-    }
-    for (const d of Object.values(state.dailyChecks)) {
-      if (d.cold && d.college && d.english) xp += 15;
-    }
-    xp += Object.keys(state.bossProofs || {}).length * 150;
-    xp += state.voiceLogs.length * 20;
+    xp += Object.values(state.campMilestones).filter(Boolean).length * 100;
     return xp;
   }, [state]);
 
-  const playerLevelIdx = Math.min(7, Math.floor(verifiedXp / 450));
-  const playerTitle = PLAYER_TITLES[playerLevelIdx];
+  const maxXp = ALL_SKILLS.length * 25 + 10 * 100; // 146 * 25 + 1000 = 4,650 XP
+  const studyingCount = useMemo(
+    () => ALL_SKILLS.filter((s) => state.skillStatus[s.id] === 'studying').length,
+    [state.skillStatus]
+  );
 
-  const dueSrsCount = useMemo(() => {
-    if (!hydrated) return 0;
-    return Object.values(state.srs).filter((i) => i.stage < 3 && i.dueDate <= today).length;
-  }, [state.srs, hydrated, today]);
+  const playerTitle = TITLES[Math.min(TITLES.length - 1, Math.floor(totalXp / 450))];
 
   if (!hydrated) {
     return (
       <div className="flex min-h-screen items-center justify-center font-pixel text-xs text-[#0b6b58]">
-        LOADING SUMMIT 29 EXPEDITION...
+        LOADING SUMMIT 29 SKILL ROADMAP...
       </div>
     );
   }
 
-  if (state.pinHash && !unlocked) {
-    return (
-      <div className="flex min-h-screen items-center justify-center p-4">
-        <div className="rpg-card w-full max-w-sm p-6 space-y-4">
-          <div className="flex items-center gap-2 font-pixel text-xs text-[#0b6b58]">
-            <Lock className="h-4 w-4" />
-            SUMMIT 29 • SEALED CAMP
-          </div>
-          <h1 className="text-xl font-extrabold text-[#142e32]">Speak Your Secret Passphrase</h1>
-          <input
-            type="password"
-            value={pinEntry}
-            onChange={(e) => {
-              setPinEntry(e.target.value);
-              setPinError(false);
-            }}
-            onKeyDown={async (e) => {
-              if (e.key === 'Enter') {
-                const h = await sha256Hex(pinEntry.trim());
-                if (h === state.pinHash) {
-                  setUnlocked(true);
-                  setPinEntry('');
-                } else {
-                  setPinError(true);
-                }
-              }
-            }}
-            placeholder="Passphrase..."
-            className="w-full rounded-xl border-2 border-[#142e32] bg-[#faf7ef] px-3.5 py-2.5 text-sm font-bold"
-          />
-          {pinError && (
-            <div className="font-pixel text-[10px] text-[#c0392b]">
-              WRONG PASSPHRASE! TRY AGAIN.
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={async () => {
-              const h = await sha256Hex(pinEntry.trim());
-              if (h === state.pinHash) {
-                setUnlocked(true);
-                setPinEntry('');
-              } else {
-                setPinError(true);
-              }
-            }}
-            className="rpg-btn-gold w-full py-2.5 text-xs"
-          >
-            Enter Basecamp
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const navItems: { id: TabKey; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'today', label: 'Camp', icon: <Tent className="h-4 w-4" />, badge: dueSrsCount || undefined },
-    { id: 'roadmap', label: 'Map', icon: <Compass className="h-4 w-4" /> },
-    { id: 'arena', label: 'Dungeon', icon: <Swords className="h-4 w-4" /> },
-    { id: 'english', label: 'Bard', icon: <Mic className="h-4 w-4" /> },
-    { id: 'career', label: 'Scholar', icon: <ScrollText className="h-4 w-4" /> },
-    { id: 'vault', label: 'Pack', icon: <Backpack className="h-4 w-4" /> },
+  const navItems: { id: TabId; label: string; icon: React.ReactNode; badge?: number }[] = [
+    { id: 'map', label: 'Expedition Roadmap', icon: <Compass className="h-4 w-4" /> },
+    { id: 'subjects', label: 'Whole-Subject Guides (14)', icon: <BookOpen className="h-4 w-4" /> },
+    { id: 'all-skills', label: 'All 146 Skills', icon: <Layers className="h-4 w-4" /> },
+    {
+      id: 'save',
+      label: 'Checkpoints & Save',
+      icon: <Backpack className="h-4 w-4" />,
+      badge: studyingCount || undefined,
+    },
   ];
 
   return (
     <div className="min-h-screen pb-14">
-      {/* Classic Warm Indie RPG Top HUD */}
+      {/* Classic Game Top HUD */}
       <header className="sticky top-0 z-30 border-b-[3px] border-[#142e32] bg-[#fffdf8]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          {/* Pixel Mountain Emblem */}
           <button
             type="button"
             onClick={() => {
               playClickSfx();
-              setTab('today');
+              setTab('map');
             }}
             className="flex items-center gap-2.5 text-left"
           >
-            <svg
-              width="38"
-              height="32"
-              viewBox="0 0 44 36"
-              aria-hidden="true"
-              className="shrink-0"
-            >
+            <svg width="38" height="32" viewBox="0 0 44 36" aria-hidden="true">
               <path fill="#142e32" d="M0 34 15 8l14 26z" />
               <path fill="#0b6b58" d="M2 34 15 11l12 23z" />
               <path fill="#fffdf8" d="M15 11l-4 7 4-2 4 2z" />
@@ -453,11 +156,12 @@ export default function HomePage() {
               <div className="font-pixel text-base font-bold tracking-tight text-[#142e32]">
                 SUMMIT <span className="text-[#0b6b58]">29</span>
               </div>
-              <div className="font-pixel text-[9px] text-[#567175]">{playerTitle}</div>
+              <div className="font-pixel text-[9px] text-[#567175]">
+                {playerTitle} • UDS 3.0 + IITM BS
+              </div>
             </div>
           </button>
 
-          {/* Tactile Game Navigation */}
           <nav className="flex flex-wrap items-center gap-1.5">
             {navItems.map((item) => {
               const active = tab === item.id;
@@ -487,7 +191,6 @@ export default function HomePage() {
             })}
           </nav>
 
-          {/* XP Counter + Sound SFX Toggle */}
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -506,93 +209,60 @@ export default function HomePage() {
             <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#142e32] bg-[#ffcf56] px-3 py-1.5 shadow-[0_3px_0_#142e32]">
               <Star className="h-4 w-4 fill-[#142e32] text-[#142e32]" />
               <span className="font-pixel text-xs font-bold text-[#142e32]">
-                {verifiedXp.toLocaleString('en-IN')} XP
+                {totalXp.toLocaleString('en-IN')} / {maxXp.toLocaleString('en-IN')} XP
               </span>
-            </div>
-
-            <div
-              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#142e32] bg-[#dff3e8] font-pixel text-[10px] font-bold text-[#0b6b58]"
-              title="Deepanshu Gupta"
-            >
-              DG
             </div>
           </div>
         </div>
       </header>
 
-      {/* Active Game Screen */}
-      <main className="mx-auto max-w-6xl px-4 pt-7 sm:px-6">
-        {tab === 'today' && (
-          <TodayView
+      {/* Main Content */}
+      <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+        {tab === 'map' && (
+          <ExpeditionMapScreen
             state={state}
-            today={today}
-            onToggleDaily={handleToggleDaily}
-            onOpenArena={(challengeId) => {
-              setArenaTargetId(challengeId);
-              setTab('arena');
-            }}
-            onOpenTab={(t) => setTab(t)}
-            onLogHabitToday={handleLogHabitToday}
-            onClaimBoss={handleClaimBoss}
+            selectedCampId={selectedCampId}
+            onSelectCamp={(id) => setSelectedCampId(id)}
+            onSetActiveHikerCamp={handleSetActiveHikerCamp}
+            onOpenSkill={(sk) => setModalSkill(sk)}
+            onQuickToggleDone={handleChangeStatus}
+            onClaimMilestone={handleClaimMilestone}
           />
         )}
 
-        {tab === 'roadmap' && (
-          <RoadmapView
+        {tab === 'subjects' && (
+          <WholeSubjectsScreen
             state={state}
-            onSelectPhase={(phaseId) => setState((prev) => ({ ...prev, activePhaseId: phaseId }))}
-            onSelectSpike={(spike: DepthSpike) =>
-              setState((prev) => ({ ...prev, selectedSpike: spike }))
-            }
-            onCompleteModule={handleCompleteModule}
-            onPassScenario={handlePassScenario}
-            onOpenArena={(challengeId) => {
-              setArenaTargetId(challengeId);
-              setTab('arena');
-            }}
+            onOpenSkill={(sk) => setModalSkill(sk)}
           />
         )}
 
-        {tab === 'arena' && (
-          <ArenaView
+        {tab === 'all-skills' && (
+          <AllSkillsDirectoryScreen
             state={state}
-            initialChallengeId={arenaTargetId}
-            onRecordAttempt={handleRecordChallengeAttempt}
-            onAddMistake={handleAddMistake}
+            onOpenSkill={(sk) => setModalSkill(sk)}
+            onQuickToggleDone={handleChangeStatus}
           />
         )}
 
-        {tab === 'english' && (
-          <EnglishLabView
+        {tab === 'save' && (
+          <SaveAndCheckpointsScreen
             state={state}
-            today={today}
-            onSaveVoiceMeta={handleSaveVoiceMeta}
-            onDeleteVoiceMeta={handleDeleteVoiceMeta}
-            onLogHabitToday={handleLogHabitToday}
-          />
-        )}
-
-        {tab === 'career' && (
-          <CareerIitmView
-            state={state}
-            onUpdateCgpa={handleUpdateCgpa}
-            onAddLead={handleAddLead}
-            onUpdateLeadStatus={handleUpdateLeadStatus}
-            onDeleteLead={handleDeleteLead}
-            onAddSundayTest={handleAddSundayTest}
-          />
-        )}
-
-        {tab === 'vault' && (
-          <VaultView
-            state={state}
+            onOpenSkill={(sk) => setModalSkill(sk)}
             onReplaceState={(next) => setState(next)}
-            onAddMistake={handleAddMistake}
-            onToggleMistakeRetested={handleToggleMistakeRetested}
-            onLockNow={() => setUnlocked(false)}
           />
         )}
       </main>
+
+      {/* Skill Complete Resource & UDS 3.0 / IITM Match Modal */}
+      <SkillDetailModal
+        skill={modalSkill}
+        status={modalSkill ? state.skillStatus[modalSkill.id] || 'todo' : 'todo'}
+        note={modalSkill ? state.skillNotes[modalSkill.id] || '' : ''}
+        onClose={() => setModalSkill(null)}
+        onChangeStatus={handleChangeStatus}
+        onChangeNote={handleChangeNote}
+      />
     </div>
   );
 }

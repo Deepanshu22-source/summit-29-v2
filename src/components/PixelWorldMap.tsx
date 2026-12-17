@@ -1,33 +1,35 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { PHASES } from '@/data/curriculum';
+import { CAMPS } from '@/data/campsAndGuides';
 import { playClickSfx } from '@/lib/gameSfx';
 
 interface Props {
-  selectedPhaseId: number;
-  activePhaseId: number;
-  completedPhaseIds: number[];
-  onSelectNode: (phaseId: number) => void;
+  selectedCampId: number;
+  activeCampId: number;
+  completedCampIds: number[];
+  onSelectCamp: (campId: number) => void;
 }
 
-// 8 winding mountain camp coordinates on a 400 x 225 pixel canvas
+// 10 winding mountain camp coordinates on a 400 x 225 pixel canvas (Dec 2026 -> Sep 2029)
 const CAMP_POINTS: [number, number][] = [
-  [44, 188],  // 1: Phase 0 - First Light (Fatehpur Basecamp)
-  [118, 194], // 2: Phase 1 - River Market (SQL Valley)
-  [196, 174], // 3: Phase 2 - Iron Bridgeworks (Backend Gorge)
-  [140, 140], // 4: Phase 3 - Forest Camp (DSA & Systems)
-  [222, 128], // 5: Phase 4 - Starlight Observatory (Math & DL)
-  [298, 114], // 6: Phase 5 - Signal Tower (RAG, Evals & Agents)
-  [254, 78],  // 7: Phase 6 - Cloud Pass (2028 Depth Spike)
-  [334, 46],  // 8: Phase 7 - Summit 2029 (Golden Peak)
+  [36, 190],  // 01: First Light (Dec 2026 - Jan 2027)
+  [104, 196], // 02: River Market (Jan - Apr 2027)
+  [178, 180], // 03: Trade Post (May - Aug 2027)
+  [120, 148], // 04: Forest Camp (Sep - Dec 2027)
+  [198, 144], // 05: Bridgeworks (Jan - Mar 2028)
+  [262, 126], // 06: Observatory (Apr - Jun 2028)
+  [326, 114], // 07: Signal Tower (Jul - Sep 2028)
+  [244, 88],  // 08: Cloud Pass (Oct - Dec 2028)
+  [292, 62],  // 09: Summit Gate (Jan - Apr 2029)
+  [342, 38],  // 10: Open Horizon (May - Sep 2029)
 ];
 
 export default function PixelWorldMap({
-  selectedPhaseId,
-  activePhaseId,
-  completedPhaseIds,
-  onSelectNode,
+  selectedCampId,
+  activeCampId,
+  completedCampIds,
+  onSelectCamp,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -65,7 +67,6 @@ export default function PixelWorldMap({
         );
       };
 
-      // Deterministic PRNG for trees, stars, and ripples
       let seed = 99;
       const rnd = () => {
         seed = (seed * 16807) % 2147483647;
@@ -77,7 +78,7 @@ export default function PixelWorldMap({
       skyBands.forEach((col, idx) => rect(0, idx * 18, 400, 19, col));
       rect(0, 108, 400, 117, '#ffd28e');
 
-      // Twinkling high-altitude pixel stars
+      // Twinkling stars
       const starCoords: [number, number][] = [
         [24, 14], [72, 22], [116, 12], [178, 18], [244, 11], [290, 20], [368, 14], [384, 32],
       ];
@@ -90,18 +91,18 @@ export default function PixelWorldMap({
         }
       });
 
-      // Pixel Sun with warm halo
+      // Warm Pixel Sun
       for (let dy = -22; dy <= 22; dy++) {
         const hw = Math.floor(Math.sqrt(Math.max(0, 484 - dy * dy)));
-        rect(158 - hw, 44 + dy, hw * 2, 1, '#fff6c7');
+        rect(154 - hw, 44 + dy, hw * 2, 1, '#fff6c7');
       }
 
-      // Animated drifting pixel clouds
+      // Drifting pixel clouds
       const cloudBase: [number, number, number][] = [
         [30, 38, 28],
         [110, 28, 34],
         [210, 40, 30],
-        [285, 62, 38],
+        [285, 66, 38],
       ];
       cloudBase.forEach(([cx, cy, cw], idx) => {
         const x = ((cx + frame * (0.08 + idx * 0.02)) % 440) - 30;
@@ -110,7 +111,7 @@ export default function PixelWorldMap({
         rect(x + 10, cy - 7, cw - 20, 3, '#ffffff');
       });
 
-      // 2. Distant & Mid Snow-Capped Mountain Peaks
+      // 2. Mountain Peaks
       const drawPeak = (x: number, y: number, w: number, h: number) => {
         poly(
           [
@@ -122,7 +123,6 @@ export default function PixelWorldMap({
           ],
           '#7b9bb0'
         );
-        // Shadow facet
         poly(
           [
             [x, y],
@@ -133,7 +133,6 @@ export default function PixelWorldMap({
           ],
           '#4b6b82'
         );
-        // Snow cap
         poly(
           [
             [x - w * 0.38, y + h * 0.34],
@@ -148,10 +147,10 @@ export default function PixelWorldMap({
       };
 
       drawPeak(72, 42, 70, 80);
-      drawPeak(248, 34, 65, 84);
-      drawPeak(334, 14, 78, 98); // Main 2029 Summit Peak!
+      drawPeak(244, 34, 65, 84);
+      drawPeak(340, 12, 76, 98);
 
-      // Layered Alpine Hills & Forests
+      // Hills & Forest layers
       poly(
         [
           [0, 92], [75, 102], [140, 86], [202, 100], [274, 72], [346, 94], [400, 74], [400, 225], [0, 225],
@@ -171,7 +170,7 @@ export default function PixelWorldMap({
         '#9cc864'
       );
 
-      // Shimmering River Valley at Bottom
+      // River Valley
       poly(
         [
           [0, 198], [90, 184], [190, 196], [295, 180], [400, 192], [400, 225], [0, 225],
@@ -185,7 +184,6 @@ export default function PixelWorldMap({
         rect(rx, ry, 5 + (i % 4), 1, shimmer ? '#a8ecff' : '#6dc5f5');
       }
 
-      //Foreground river bank
       poly(
         [
           [0, 170], [48, 172], [108, 186], [150, 198], [96, 225], [0, 225],
@@ -193,7 +191,7 @@ export default function PixelWorldMap({
         '#69a85b'
       );
 
-      // Pine Trees Function
+      // Pine Trees
       const drawPine = (x: number, y: number, h: number, c1: string, c2: string) => {
         rect(x - 1, y - h * 0.45, 2, h * 0.45, '#684932');
         for (let k = 0; k < 3; k++) {
@@ -212,71 +210,57 @@ export default function PixelWorldMap({
       };
 
       for (let i = 0; i < 48; i++) {
-        drawPine(
-          10 + rnd() * 380,
-          118 + rnd() * 58,
-          11 + rnd() * 16,
-          '#276b58',
-          '#3c8d6e'
-        );
+        drawPine(10 + rnd() * 380, 118 + rnd() * 58, 11 + rnd() * 16, '#276b58', '#3c8d6e');
       }
 
-      // Landmark 1: Basecamp Wooden Cabin (near Camp 1 & 2)
+      // Landmarks
       const drawHut = (x: number, y: number) => {
         rect(x, y, 18, 12, '#ffe0a3');
         rect(x + 3, y + 4, 4, 8, '#6e3f24');
-        // Glowing lantern window
         const glow = Math.floor(frame / 15) % 2 === 0 ? '#ffd859' : '#ffae34';
         rect(x + 11, y + 4, 4, 4, glow);
         tri(x + 9, y + 1, 13, 11, '#b8432e');
         rect(x - 2, y, 22, 2, '#7c3222');
       };
-      drawHut(18, 168);
-      drawHut(92, 174);
+      drawHut(14, 170);
+      drawHut(84, 176);
 
-      // Landmark 2: Stone & Iron Bridgeworks (near Camp 3)
-      rect(176, 166, 38, 4, '#5a4e4d');
-      rect(180, 170, 4, 12, '#423837');
-      rect(206, 170, 4, 12, '#423837');
-      rect(176, 163, 38, 1, '#9c8b88');
+      // Bridgeworks
+      rect(182, 148, 34, 4, '#5a4e4d');
+      rect(186, 152, 4, 11, '#423837');
+      rect(208, 152, 4, 11, '#423837');
 
-      // Landmark 3: Forest Camp Tent & Flickering Campfire (near Camp 4)
-      tri(124, 138, 9, 11, '#e67e22');
-      tri(124, 138, 4, 7, '#a04000');
+      // Forest Camp Tent & Fire
+      tri(104, 144, 9, 11, '#e67e22');
       const fireCol = Math.floor(frame / 8) % 2 === 0 ? '#ffcf40' : '#ff6b35';
-      rect(134, 135, 3, 3, fireCol);
-      rect(135, 133 - (Math.floor(frame / 10) % 2), 1, 2, '#fff3b0');
+      rect(114, 141, 3, 3, fireCol);
 
-      // Landmark 4: Starlight Observatory Dome (near Camp 5)
-      rect(208, 114, 16, 10, '#e8e4d9');
+      // Observatory Dome
+      rect(248, 110, 16, 10, '#e8e4d9');
       poly(
         [
-          [208, 114], [212, 107], [220, 107], [224, 114],
+          [248, 110], [252, 103], [260, 103], [264, 110],
         ],
         '#34495e'
       );
-      rect(218, 105, 6, 2, '#95a5a6'); // Telescope barrel
-      rect(214, 118, 4, 6, '#f39c12');
 
-      // Landmark 5: Signal Tower with Blinking Beacon (near Camp 6)
+      // Signal Tower
       poly(
         [
-          [308, 112], [312, 88], [314, 88], [318, 112],
+          [332, 110], [336, 86], [338, 86], [342, 110],
         ],
         '#2c3e50'
       );
-      rect(310, 96, 6, 1, '#7f8c8d');
-      rect(309, 104, 8, 1, '#7f8c8d');
       const beaconOn = Math.floor(frame / 16) % 2 === 0;
-      rect(312, 85, 3, 3, beaconOn ? '#00f5d4' : '#0b7285');
+      rect(336, 83, 3, 3, beaconOn ? '#00f5d4' : '#0b7285');
 
-      // Landmark 6: Golden 2029 Summit Flag (at Camp 8)
-      rect(333, 10, 2, 22, '#2d1e18');
+      // Summit Flag
+      rect(341, 10, 2, 22, '#2d1e18');
       const wave = Math.floor(frame / 12) % 2;
-      rect(335, 11, 13, 8, '#e63946');
-      rect(335, 13 + wave, 11, 3, '#ffd166');
+      rect(343, 11, 13, 8, '#e63946');
+      rect(343, 13 + wave, 11, 3, '#ffd166');
 
-      // 3. Winding Dashed Mountain Trail
+      // 3. Winding Dashed Trail
       const drawTrail = (col: string, width: number, dash: number[]) => {
         c.beginPath();
         c.moveTo(CAMP_POINTS[0][0], CAMP_POINTS[0][1]);
@@ -284,7 +268,7 @@ export default function PixelWorldMap({
           const [x, y] = CAMP_POINTS[i];
           const [px, py] = CAMP_POINTS[i - 1];
           const cx = (px + x) / 2;
-          const cy = (py + y) / 2 + (i % 2 === 0 ? -9 : 9);
+          const cy = (py + y) / 2 + (i % 2 === 0 ? -7 : 7);
           c.quadraticCurveTo(cx, cy, x, y);
         }
         c.strokeStyle = col;
@@ -294,15 +278,15 @@ export default function PixelWorldMap({
         c.setLineDash([]);
       };
 
-      drawTrail('#6d4c3d', 8, []);
-      drawTrail('#f6e4ba', 5.5, []);
-      drawTrail('#8c5e3c', 1.6, [3, 3]);
+      drawTrail('#6d4c3d', 7.5, []);
+      drawTrail('#f6e4ba', 5, []);
+      drawTrail('#8c5e3c', 1.5, [3, 3]);
 
-      // 4. Pixel-Art Climber Sprite on Active Camp (with Red Scarf!)
-      const [hx, hy] = CAMP_POINTS[activePhaseId] || CAMP_POINTS[0];
+      // 4. Red-Scarf Pixel Hiker Sprite on Active Camp
+      const [hx, hy] = CAMP_POINTS[activeCampId] || CAMP_POINTS[0];
       const bob = Math.floor(frame / 20) % 2;
       const ox = hx - 6;
-      const oy = hy - 32 + bob;
+      const oy = hy - 31 + bob;
       const sprite = [
         '...kkkkk....',
         '..krrrrrk...',
@@ -317,10 +301,10 @@ export default function PixelWorldMap({
       ];
       const pal: Record<string, string> = {
         k: '#142e32',
-        r: '#e63946', // Red scarf & cap!
+        r: '#e63946',
         y: '#ffd6a5',
         b: '#1d7874',
-        g: '#d4a373', // Backpack
+        g: '#d4a373',
         a: '#4a2c2a',
       };
       sprite.forEach((row, rIdx) => {
@@ -337,13 +321,12 @@ export default function PixelWorldMap({
 
     rafId = window.requestAnimationFrame(draw);
     return () => window.cancelAnimationFrame(rafId);
-  }, [activePhaseId]);
+  }, [activeCampId]);
 
   return (
     <div className="relative aspect-[400/225] w-full overflow-hidden rounded-2xl border-[3px] border-[#142e32] bg-[#7ec4cf] shadow-[0_6px_0_#142e32]">
-      {/* Region Banner Tag */}
       <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-lg border-2 border-[#142e32] bg-[#142e32]/90 px-2.5 py-1 font-pixel text-[10px] tracking-wider text-[#ffcf56] shadow-sm">
-        FATEHPUR → SUMMIT 2029
+        FATEHPUR • DEC 2026 → SEP 2029
       </div>
 
       <canvas
@@ -354,13 +337,12 @@ export default function PixelWorldMap({
         style={{ imageRendering: 'pixelated' }}
       />
 
-      {/* Clickable Numbered RPG Camp Medallions */}
       <div className="absolute inset-0">
         {CAMP_POINTS.map(([x, y], idx) => {
-          const isSelected = selectedPhaseId === idx;
-          const isActive = activePhaseId === idx;
-          const isDone = completedPhaseIds.includes(idx);
-          const phase = PHASES[idx];
+          const isSelected = selectedCampId === idx;
+          const isActive = activeCampId === idx;
+          const isDone = completedCampIds.includes(idx);
+          const camp = CAMPS[idx];
 
           return (
             <button
@@ -368,17 +350,17 @@ export default function PixelWorldMap({
               type="button"
               onClick={() => {
                 playClickSfx();
-                onSelectNode(idx);
+                onSelectCamp(idx);
               }}
               style={{
                 left: `${(x / 400) * 100}%`,
                 top: `${(y / 225) * 100}%`,
               }}
-              title={`${phase.code}: ${phase.title}`}
-              aria-label={`Camp ${idx + 1}: ${phase.title}`}
-              className={`group absolute -translate-x-1/2 -translate-y-1/2 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border-[3px] border-[#142e32] font-pixel text-xs font-bold transition-transform hover:scale-110 active:scale-95 ${
+              title={`Camp ${camp.number}: ${camp.name} (${camp.dates})`}
+              aria-label={`Camp ${camp.number}: ${camp.name}`}
+              className={`group absolute -translate-x-1/2 -translate-y-1/2 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full border-[2.5px] border-[#142e32] font-pixel text-[11px] font-bold transition-transform hover:scale-110 active:scale-95 ${
                 isSelected
-                  ? 'z-20 scale-110 bg-[#ffcf56] text-[#142e32] ring-4 ring-white shadow-[0_4px_0_#142e32]'
+                  ? 'z-20 scale-115 bg-[#ffcf56] text-[#142e32] ring-4 ring-white shadow-[0_4px_0_#142e32]'
                   : isDone
                   ? 'z-10 bg-[#a6e22e] text-[#142e32] shadow-[0_3px_0_#142e32]'
                   : isActive
