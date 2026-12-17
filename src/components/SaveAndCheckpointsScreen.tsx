@@ -197,6 +197,20 @@ export default function SaveAndCheckpointsScreen({
 
         <div className="rpg-card p-6 space-y-3">
           <div className="font-pixel text-[10px] text-[#0b6b58]">
+            📲 INSTALLABLE OFFLINE PWA + PERSISTENT STORAGE
+          </div>
+          <p className="text-xs font-medium leading-relaxed text-[#4a666a]">
+            Summit 29 is an offline-capable <strong>Progressive Web App (PWA)</strong> with persistent storage enabled:
+          </p>
+          <ul className="space-y-1 text-xs font-semibold text-[#142e32]">
+            <li>• <strong>Mac / Windows (Chrome, Edge, Brave):</strong> Click <strong>Install App</strong> in the top bar (or the install icon in your browser address bar) to pin Summit 29 to your Mac Dock.</li>
+            <li>• <strong>Android (Chrome):</strong> Tap <strong>Install App</strong> / <strong>Add to Home Screen</strong>.</li>
+            <li>• <strong>iPhone / iPad (Safari):</strong> Tap <strong>Share → Add to Home Screen</strong>.</li>
+          </ul>
+        </div>
+
+        <div className="rpg-card p-6 space-y-3">
+          <div className="font-pixel text-[10px] text-[#0b6b58]">
             🎒 BACKUP &amp; DEVICE SYNC (MAC ↔ PHONE)
           </div>
           <p className="text-xs font-medium text-[#4a666a]">

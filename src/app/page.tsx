@@ -8,6 +8,7 @@ import WholeSubjectsScreen from '@/components/WholeSubjectsScreen';
 import AllSkillsDirectoryScreen from '@/components/AllSkillsDirectoryScreen';
 import SaveAndCheckpointsScreen from '@/components/SaveAndCheckpointsScreen';
 import SkillDetailModal from '@/components/SkillDetailModal';
+import PwaHudControls from '@/components/PwaHudControls';
 import { ALL_SKILLS } from '@/data/softSkills';
 import { isSfxMuted, playClickSfx, setSfxMuted } from '@/lib/gameSfx';
 import {
@@ -338,6 +339,8 @@ export default function HomePage() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <PwaHudControls />
+
             <button
               type="button"
               onClick={() => {
