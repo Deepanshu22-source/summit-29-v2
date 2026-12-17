@@ -5,7 +5,15 @@ import { WHOLE_SUBJECT_GUIDES } from '@/data/campsAndGuides';
 import { ALL_SKILLS } from '@/data/softSkills';
 import { playClickSfx } from '@/lib/gameSfx';
 import { RoadmapSaveState, RoadmapSkill } from '@/types/roadmap';
-import { ExternalLink, Flame, GraduationCap, ShieldCheck } from 'lucide-react';
+import {
+  BookOpen,
+  ExternalLink,
+  Flame,
+  GraduationCap,
+  ShieldCheck,
+  Swords,
+  Video,
+} from 'lucide-react';
 
 interface Props {
   state: RoadmapSaveState;
@@ -17,13 +25,13 @@ export default function WholeSubjectsScreen({ state, onOpenSkill }: Props) {
     <div className="space-y-6">
       <div className="rpg-card p-6 space-y-2">
         <div className="font-pixel text-xs text-[#0b6b58]">
-          📚 COMPLETE END-TO-END SUBJECT MASTER GUIDES (2026–2029)
+          📚 14 WHOLE-SUBJECT MASTER GUIDES • STRICT 1-TEACHER-PER-SUBJECT SYSTEM
         </div>
         <h1 className="text-2xl font-extrabold text-[#142e32]">
-          One Subject → Complete Best Path (UDS 3.0 + IITM BS + Best Global Resource)
+          1 Subject = 1 Single Lecture Teacher (0% → 100%) + World-Expert Revision + Practice
         </h1>
         <p className="text-xs sm:text-sm font-medium text-[#355256]">
-          Whenever you start a major subject (like Complete Python, SQL, DSA, ML, Deep Learning, GenAI/Agents, MLOps, or Spoken English), follow its 3-way match below so your <strong>Krish Naik UDS 3.0 batch</strong> and <strong>IIT Madras BS degree</strong> reinforce each other without watching duplicate beginner playlists.
+          Never mix two video teachers on the same subject. Every subject below locks onto <strong>ONE single primary lecture teacher from start to finish</strong> (aligned with your <strong>Krish Naik UDS 3.0 batch</strong> and <strong>IIT Madras BS degree</strong>), paired with the <strong>#1 world-expert reading/revision guide</strong> and <strong>#1 hands-on practice arena</strong>.
         </p>
       </div>
 
@@ -61,73 +69,132 @@ export default function WholeSubjectsScreen({ state, onOpenSkill }: Props) {
                 )}
               </div>
 
-              {/* 3-Way Match Grid */}
+              {/* Strict 3-Slot Global Expert Stack */}
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                <div className="rounded-2xl border-2 border-[#142e32] bg-[#fff5e4] p-4 space-y-1.5">
+                {/* 1. Single Lecture Teacher */}
+                <div className="rounded-2xl border-2 border-[#142e32] bg-[#132c30] p-4 text-white flex flex-col justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#ffcf56]">
+                      <Video className="h-3.5 w-3.5" />
+                      1. SINGLE LECTURE TEACHER
+                    </div>
+                    <div className="text-xs font-extrabold text-white">
+                      {guide.oneLectureTeacher.label}
+                    </div>
+                    <div className="font-pixel text-[9px] text-[#c3ed92]">
+                      {guide.oneLectureTeacher.expertOrOrg}
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-[#cde3df]">
+                      {guide.oneLectureTeacher.note}
+                    </p>
+                  </div>
+                  <div>
+                    <a
+                      href={guide.oneLectureTeacher.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => playClickSfx()}
+                      className="rpg-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px]"
+                    >
+                      Open Lecture Source <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* 2. Best World-Expert Revision */}
+                <div className="rounded-2xl border-2 border-[#142e32] bg-[#f6f1ff] p-4 flex flex-col justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#5e2ca5]">
+                      <BookOpen className="h-3.5 w-3.5" />
+                      2. WORLD-EXPERT REVISION
+                    </div>
+                    <div className="text-xs font-extrabold text-[#142e32]">
+                      {guide.bestRevisionDoc.label}
+                    </div>
+                    <div className="font-pixel text-[9px] text-[#5e2ca5]">
+                      {guide.bestRevisionDoc.expertOrOrg}
+                    </div>
+                    <p className="text-[11px] font-medium leading-relaxed text-[#355256]">
+                      {guide.bestRevisionDoc.note}
+                    </p>
+                  </div>
+                  <div>
+                    <a
+                      href={guide.bestRevisionDoc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => playClickSfx()}
+                      className="rpg-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px]"
+                    >
+                      Open Revision Docs <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* 3. Best Hands-On Practice Arena */}
+                <div className="rounded-2xl border-2 border-[#142e32] bg-[#ecf8f1] p-4 flex flex-col justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#0b6b58]">
+                      <Swords className="h-3.5 w-3.5" />
+                      3. HANDS-ON PRACTICE ARENA
+                    </div>
+                    <div className="text-xs font-extrabold text-[#142e32]">
+                      {guide.bestPracticeArena.label}
+                    </div>
+                    <div className="font-pixel text-[9px] text-[#0b6b58]">
+                      {guide.bestPracticeArena.expertOrOrg}
+                    </div>
+                    <p className="text-[11px] font-medium leading-relaxed text-[#355256]">
+                      {guide.bestPracticeArena.note}
+                    </p>
+                  </div>
+                  <div>
+                    <a
+                      href={guide.bestPracticeArena.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => playClickSfx()}
+                      className="rpg-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px]"
+                    >
+                      Open Practice Arena <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* Owned Ecosystem Alignment: UDS 3.0 + IITM BS */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl border-2 border-[#142e32] bg-[#fff5e4] p-3.5 space-y-1">
                   <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#b35c00]">
                     <Flame className="h-3.5 w-3.5" />
-                    KRISH NAIK UDS 3.0 BATCH
+                    KRISH NAIK UDS 3.0 BATCH ALIGNMENT
                   </div>
                   <p className="text-xs font-bold leading-relaxed text-[#142e32]">
                     {guide.uds3Path}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border-2 border-[#142e32] bg-[#e6f3ff] p-4 space-y-1.5">
+                <div className="rounded-2xl border-2 border-[#142e32] bg-[#e6f3ff] p-3.5 space-y-1">
                   <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#0f5499]">
                     <GraduationCap className="h-3.5 w-3.5" />
-                    IIT MADRAS BS COLLEGE
+                    IIT MADRAS BS COLLEGE ALIGNMENT
                   </div>
                   <p className="text-xs font-bold leading-relaxed text-[#142e32]">
                     {guide.iitmPath}
                   </p>
                 </div>
-
-                <div className="rounded-2xl border-2 border-[#142e32] bg-[#132c30] p-4 text-white space-y-2 flex flex-col justify-between">
-                  <div>
-                    <div className="font-pixel text-[10px] text-[#ffcf56]">
-                      🏆 BEST COMPLETE RESOURCE
-                    </div>
-                    <div className="mt-1 text-xs font-extrabold text-white">
-                      {guide.bestExternalComplete.label}
-                    </div>
-                    <div className="mt-0.5 text-[11px] text-[#b8dad5]">
-                      {guide.bestExternalComplete.provider}
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <a
-                      href={guide.bestExternalComplete.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rpg-btn-gold inline-flex items-center gap-1 px-3 py-1.5 text-[11px]"
-                    >
-                      Open Course <ExternalLink className="h-3 w-3" />
-                    </a>
-                    {guide.backupExternal && (
-                      <a
-                        href={guide.backupExternal.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#5e858a] px-2.5 py-1.5 text-[11px] font-bold text-[#d9ece9] hover:bg-[#1f4248]"
-                      >
-                        Backup ({guide.backupExternal.provider}) ↗
-                      </a>
-                    )}
-                  </div>
-                </div>
               </div>
 
               {/* Anti-Duplication Execution Rule */}
               <div className="rounded-2xl border-2 border-[#0b6b58] bg-[#e6f5ed] p-3.5 text-xs font-semibold text-[#093d32]">
-                <strong>📌 Exact Execution Rule:</strong> {guide.noConfusionRule}
+                <strong>📌 Exact Anti-Confusion Rule:</strong> {guide.noConfusionRule}
               </div>
 
               {/* Linked Skills Jump Chips */}
               {linkedSkills.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
                   <span className="font-pixel text-[9px] text-[#567175] mr-1">
-                    SKILLS IN THIS SUBJECT:
+                    SKILLS LOCKED TO THIS TEACHER:
                   </span>
                   {linkedSkills.map((sk) => {
                     const done = state.skillStatus[sk.id] === 'done';

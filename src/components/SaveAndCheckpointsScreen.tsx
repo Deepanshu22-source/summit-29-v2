@@ -92,7 +92,7 @@ export default function SaveAndCheckpointsScreen({
 
           {activeSkills.length === 0 ? (
             <p className="text-xs font-medium leading-relaxed text-[#4a666a]">
-              Click any skill on the Roadmap and open its resource or write a checkpoint note (e.g., <em>&ldquo;UDS 3.0 Phase 1 OOP Lecture 8&rdquo;</em>) — it will appear right here so you never lose your place.
+              Click any skill on the Roadmap and open its locked lecture source or write a checkpoint note (e.g., <em>&ldquo;UDS 3.0 Phase 1 OOP Lecture 8 • CS50P Set 4&rdquo;</em>) — it will appear right here so you never lose your place.
             </p>
           ) : (
             <div className="space-y-2.5">
@@ -110,9 +110,13 @@ export default function SaveAndCheckpointsScreen({
                     className="text-left space-y-1 flex-1"
                   >
                     <div className="font-pixel text-[10px] text-[#8f5b00]">
-                      {sk.id} • {state.skillStatus[sk.id] === 'done' ? 'MASTERED ★' : 'STUDYING NOW'}
+                      {sk.id} • {sk.subjectGroup.toUpperCase()} •{' '}
+                      {state.skillStatus[sk.id] === 'done' ? 'MASTERED ★' : 'STUDYING NOW'}
                     </div>
                     <div className="text-sm font-extrabold text-[#142e32]">{sk.title}</div>
+                    <div className="text-[11px] font-bold text-[#0b6b58]">
+                      🎥 {sk.lectureSource.expertOrOrg}
+                    </div>
                     {state.skillNotes[sk.id] && (
                       <div className="text-xs font-semibold text-[#355256]">
                         📌 {state.skillNotes[sk.id]}
@@ -120,12 +124,12 @@ export default function SaveAndCheckpointsScreen({
                     )}
                   </button>
                   <a
-                    href={sk.primaryResource.url}
+                    href={sk.lectureSource.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rpg-btn-gold inline-flex items-center gap-1 px-3 py-1.5 text-xs"
                   >
-                    Resume <ExternalLink className="h-3 w-3" />
+                    Resume Lecture <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
               ))}

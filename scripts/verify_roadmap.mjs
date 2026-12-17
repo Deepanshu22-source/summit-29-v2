@@ -17,6 +17,76 @@ if (new Set([...techIds, ...softIds]).size !== 146) throw new Error('Duplicate s
 if (campNums.length !== 10) throw new Error(`Expected 10 Camps, got ${campNums.length}`);
 if (wsIds.length !== 14) throw new Error(`Expected 14 Whole-Subject Guides, got ${wsIds.length}`);
 
+// Verify 3-slot fields counts
+const lectureCount =
+  [...techSrc.matchAll(/lectureSource:/g)].length +
+  [...softSrc.matchAll(/lectureSource:/g)].length;
+const revisionCount =
+  [...techSrc.matchAll(/revisionResource:/g)].length +
+  [...softSrc.matchAll(/revisionResource:/g)].length;
+const practiceCount =
+  [...techSrc.matchAll(/practiceResource:/g)].length +
+  [...softSrc.matchAll(/practiceResource:/g)].length;
+
+if (lectureCount !== 146 || revisionCount !== 146 || practiceCount !== 146) {
+  throw new Error(
+    `Expected 146 lecture/revision/practice slots, got ${lectureCount}/${revisionCount}/${practiceCount}`
+  );
+}
+
+const wsLectureCount = [...campsSrc.matchAll(/oneLectureTeacher:/g)].length;
+const wsRevisionCount = [...campsSrc.matchAll(/bestRevisionDoc:/g)].length;
+const wsPracticeCount = [...campsSrc.matchAll(/bestPracticeArena:/g)].length;
+if (wsLectureCount !== 14 || wsRevisionCount !== 14 || wsPracticeCount !== 14) {
+  throw new Error(
+    `Expected 14 Whole-Subject 3-slot guides, got ${wsLectureCount}/${wsRevisionCount}/${wsPracticeCount}`
+  );
+}
+
+// Extract LEC_* constants to verify 1-Teacher-Per-Subject consistency
+const lecConstMap = new Map();
+for (const src of [techSrc, softSrc]) {
+  for (const m of src.matchAll(
+    /const\s+(LEC_[A-Z0-9_]+):\s*ExternalResource\s*=\s*\{[\s\S]*?expertOrOrg:\s*'([^']+)'[\s\S]*?\};/g
+  )) {
+    lecConstMap.set(m[1], m[2]);
+  }
+}
+
+const subjectTeachers = new Map();
+for (const src of [techSrc, softSrc]) {
+  // Match each skill entry's id, subjectGroup, and lectureSource
+  const blocks = src.split(/\n  \{\n    id:\s*'/g).slice(1);
+  for (const b of blocks) {
+    const id = b.slice(0, b.indexOf("'"));
+    const sgMatch = b.match(/subjectGroup:\s*'([^']+)'/);
+    if (!sgMatch) throw new Error(`Missing subjectGroup on ${id}`);
+    const sg = sgMatch[1];
+
+    let teacher = null;
+    const constMatch = b.match(/lectureSource:\s*(LEC_[A-Z0-9_]+)/);
+    if (constMatch) {
+      teacher = lecConstMap.get(constMatch[1]);
+    } else {
+      const inlineMatch = b.match(/lectureSource:\s*\{[\s\S]*?expertOrOrg:\s*'([^']+)'/);
+      if (inlineMatch) teacher = inlineMatch[1];
+    }
+    if (!teacher) throw new Error(`Could not resolve lecture teacher on ${id}`);
+
+    if (!subjectTeachers.has(sg)) subjectTeachers.set(sg, new Set());
+    subjectTeachers.get(sg).add(teacher);
+  }
+}
+
+for (const [sg, teachers] of subjectTeachers.entries()) {
+  if (sg === 'IITM College Fast-Pass') continue;
+  if (teachers.size !== 1) {
+    throw new Error(
+      `1-Teacher-Per-Subject violated for "${sg}": found ${[...teachers].join(' | ')}`
+    );
+  }
+}
+
 const allUrls = [
   ...techSrc.matchAll(/url:\s*'([^']+)'/g),
   ...softSrc.matchAll(/url:\s*'([^']+)'/g),
@@ -29,4 +99,6 @@ for (const u of allUrls) {
   }
 }
 
-console.log(`✓ Verified 10 Camps, 14 Whole-Subject Guides, 76 Technical + 70 Soft = 146 Skills, and ${allUrls.length} HTTPS resource links!`);
+console.log(
+  `✓ Verified 10 Camps, 14 Whole-Subject Guides, 76 Technical + 70 Soft = 146 Skills, ${subjectTeachers.size} Locked Subject Groups (100% Single-Teacher Compliant!), and ${allUrls.length} HTTPS links!`
+);

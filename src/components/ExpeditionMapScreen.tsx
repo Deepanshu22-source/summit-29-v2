@@ -101,6 +101,9 @@ export default function ExpeditionMapScreen({
               >
                 {skill.id}
               </span>
+              <span className="rounded-md border border-[#142e32]/30 bg-[#f4efe2] px-2 py-0.5 font-pixel text-[9px] font-bold text-[#142e32]">
+                📚 {skill.subjectGroup}
+              </span>
               <span className="rounded-md border border-[#d6ddd7] bg-[#faf7ef] px-2 py-0.5 font-pixel text-[9px] text-[#567175]">
                 {skill.futureTag}
               </span>
@@ -150,14 +153,17 @@ export default function ExpeditionMapScreen({
                 : 'bg-[#faf7ef] text-transparent hover:bg-[#e5e0d0]'
             }`}
           >
-            <Check className="h-4 w-4 stroke-[3] text-[#142e32]" style={{ opacity: st === 'done' ? 1 : 0.25 }} />
+            <Check
+              className="h-4 w-4 stroke-[3] text-[#142e32]"
+              style={{ opacity: st === 'done' ? 1 : 0.25 }}
+            />
           </button>
         </div>
 
-        {/* Bottom Resource Action Bar */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e0d0] pt-2.5">
+        {/* Bottom 3-Slot Resource Bar: 1 Locked Lecture + Revision + Practice */}
+        <div className="mt-3 space-y-2 border-t border-[#e5e0d0] pt-2.5">
           <a
-            href={skill.primaryResource.url}
+            href={skill.lectureSource.url}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {
@@ -166,20 +172,47 @@ export default function ExpeditionMapScreen({
             }}
             className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0b6b58] hover:underline"
           >
-            <span>🏆 {skill.primaryResource.label}</span>
+            <span>
+              🎥 1 Lecture ({skill.lectureSource.expertOrOrg}): {skill.lectureSource.label}
+            </span>
             <ExternalLink className="h-3.5 w-3.5 shrink-0" />
           </a>
 
-          <button
-            type="button"
-            onClick={() => {
-              playClickSfx();
-              onOpenSkill(skill);
-            }}
-            className="font-pixel text-[10px] text-[#567175] hover:text-[#142e32]"
-          >
-            ALL LINKS &amp; NOTES →
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+              <a
+                href={skill.revisionResource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => playClickSfx()}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#d4c4f7] bg-[#f6f1ff] px-2 py-0.5 text-[#5e2ca5] hover:bg-[#ece2ff]"
+                title={skill.revisionResource.label}
+              >
+                📖 Revision ({skill.revisionResource.expertOrOrg}) ↗
+              </a>
+              <a
+                href={skill.practiceResource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => playClickSfx()}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#b9dfd0] bg-[#ecf8f1] px-2 py-0.5 text-[#0b6b58] hover:bg-[#dcf2e6]"
+                title={skill.practiceResource.label}
+              >
+                ⚔️ Practice ({skill.practiceResource.expertOrOrg}) ↗
+              </a>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                playClickSfx();
+                onOpenSkill(skill);
+              }}
+              className="font-pixel text-[10px] text-[#567175] hover:text-[#142e32]"
+            >
+              DETAILS &amp; NOTES →
+            </button>
+          </div>
         </div>
       </div>
     );

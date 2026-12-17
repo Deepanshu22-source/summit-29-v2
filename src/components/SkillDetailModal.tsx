@@ -5,6 +5,7 @@ import { CAMPS } from '@/data/campsAndGuides';
 import { playClickSfx, playQuestClearSfx, spawnPixelConfetti } from '@/lib/gameSfx';
 import { RoadmapSkill, SkillStatus } from '@/types/roadmap';
 import {
+  BookOpen,
   Bookmark,
   CheckCircle2,
   Clock,
@@ -12,6 +13,8 @@ import {
   Flame,
   GraduationCap,
   Sparkles,
+  Swords,
+  Video,
   X,
 } from 'lucide-react';
 
@@ -46,13 +49,16 @@ export default function SkillDetailModal({
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-lg border-2 border-[#142e32] bg-[#ffcf56] px-2.5 py-0.5 font-pixel text-[10px] font-bold text-[#142e32]">
                 {skill.id} • CAMP {camp.number} ({camp.dates})
               </span>
+              <span className="rounded-lg border border-[#142e32] bg-[#faf7ef] px-2 py-0.5 font-pixel text-[9px] font-bold text-[#142e32]">
+                📚 {skill.subjectGroup.toUpperCase()}
+              </span>
               <span className="rounded-lg border border-[#0b6b58] bg-[#dff3e8] px-2 py-0.5 font-pixel text-[9px] text-[#0b6b58]">
-                {skill.track === 'technical' ? '⚙️ TECHNICAL SKILL' : '🗣️ SOFT SKILL'}
+                {skill.track === 'technical' ? '⚙️ TECHNICAL' : '🗣️ SOFT SKILL'}
               </span>
               <span className="rounded-lg border border-[#5e2ca5] bg-[#efe3ff] px-2 py-0.5 font-pixel text-[9px] text-[#5e2ca5]">
                 ★ {skill.futureTag.toUpperCase()}
@@ -79,22 +85,26 @@ export default function SkillDetailModal({
           </button>
         </div>
 
-        {/* 1. Primary Complete Resource Banner */}
-        <div className="rpg-boss p-5 space-y-3">
+        {/* SLOT 1: ONE SINGLE LECTURE TEACHER (0% -> 100%) */}
+        <div className="rpg-boss p-5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-pixel text-[10px] tracking-wider text-[#ffcf56]">
-              🏆 COMPLETE BEST RESOURCE • {skill.primaryResource.scope.toUpperCase()}
+            <span className="inline-flex items-center gap-1.5 font-pixel text-[10px] tracking-wider text-[#ffcf56]">
+              <Video className="h-3.5 w-3.5" />
+              1. SINGLE LECTURE TEACHER (0% → 100% • DO NOT MIX TEACHERS)
             </span>
-            <span className="font-pixel text-[10px] text-[#c3ed92]">
-              {skill.primaryResource.provider}
+            <span className="rounded-md border border-[#3d6b70] bg-[#0b1b1e] px-2 py-0.5 font-pixel text-[9px] text-[#c3ed92]">
+              {skill.lectureSource.expertOrOrg}
             </span>
           </div>
           <div className="text-base sm:text-lg font-extrabold text-white">
-            {skill.primaryResource.label}
+            {skill.lectureSource.label}
           </div>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <p className="text-xs leading-relaxed text-[#cde3df]">
+            {skill.lectureSource.note}
+          </p>
+          <div className="pt-1">
             <a
-              href={skill.primaryResource.url}
+              href={skill.lectureSource.url}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => {
@@ -103,15 +113,80 @@ export default function SkillDetailModal({
                   onChangeStatus(skill.id, 'studying');
                 }
               }}
-              className="rpg-btn-gold inline-flex items-center gap-2 px-4 py-2.5 text-xs"
+              className="rpg-btn-gold inline-flex items-center gap-2 px-4 py-2 text-xs"
             >
-              Open Complete Resource
+              Open Lecture Course
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
 
-        {/* 2. 3-Way Ecosystem Match: Krish Naik UDS 3.0 + IITM BS College + Execution Rule */}
+        {/* SLOTS 2 & 3: WORLD-EXPERT REVISION + HANDS-ON PRACTICE ARENA */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Slot 2: Revision / Reading */}
+          <div className="rounded-2xl border-2 border-[#142e32] bg-[#f6f1ff] p-4 flex flex-col justify-between gap-3">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#5e2ca5]">
+                <BookOpen className="h-3.5 w-3.5" />
+                2. WORLD-EXPERT REVISION &amp; DOCS
+              </div>
+              <div className="text-xs font-extrabold text-[#142e32]">
+                {skill.revisionResource.label}
+              </div>
+              <div className="font-pixel text-[9px] text-[#5e2ca5]">
+                EXPERT: {skill.revisionResource.expertOrOrg}
+              </div>
+              <p className="text-[11px] font-medium leading-relaxed text-[#355256]">
+                {skill.revisionResource.note}
+              </p>
+            </div>
+            <div>
+              <a
+                href={skill.revisionResource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => playClickSfx()}
+                className="rpg-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+              >
+                Open Revision Docs
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </div>
+
+          {/* Slot 3: Hands-On Practice Arena */}
+          <div className="rounded-2xl border-2 border-[#142e32] bg-[#ecf8f1] p-4 flex flex-col justify-between gap-3">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#0b6b58]">
+                <Swords className="h-3.5 w-3.5" />
+                3. HANDS-ON PRACTICE ARENA
+              </div>
+              <div className="text-xs font-extrabold text-[#142e32]">
+                {skill.practiceResource.label}
+              </div>
+              <div className="font-pixel text-[9px] text-[#0b6b58]">
+                ARENA: {skill.practiceResource.expertOrOrg}
+              </div>
+              <p className="text-[11px] font-medium leading-relaxed text-[#355256]">
+                {skill.practiceResource.note}
+              </p>
+            </div>
+            <div>
+              <a
+                href={skill.practiceResource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => playClickSfx()}
+                className="rpg-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+              >
+                Open Practice Lab
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Ecosystem Sync: Krish Naik UDS 3.0 + IITM BS College */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border-2 border-[#142e32] bg-[#fff5e4] p-4 space-y-1.5">
             <div className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#b35c00]">
@@ -150,47 +225,15 @@ export default function SkillDetailModal({
           </div>
         </div>
 
-        {/* Smart Sync Rule */}
+        {/* Anti-Confusion Execution Rule */}
         <div className="rounded-2xl border-2 border-[#0b6b58] bg-[#e6f5ed] p-4">
           <div className="font-pixel text-[10px] text-[#0b6b58]">
-            📌 HOW TO COMPLETE THIS WITHOUT DUPLICATING COURSES
+            📌 ANTI-CONFUSION RULE (HOW LECTURE + REVISION + PRACTICE WORK TOGETHER)
           </div>
           <p className="mt-1 text-xs font-semibold leading-relaxed text-[#093d32]">
             {skill.executionRule}
           </p>
         </div>
-
-        {/* Extra Backup References (CampusX / DeepLearning.AI / Official Docs) */}
-        {skill.extraResources.length > 0 && (
-          <div className="rounded-2xl border-2 border-[#c7d2c9] bg-[#faf7ef] p-4 space-y-2">
-            <div className="font-pixel text-[10px] text-[#567175]">
-              🌐 OPTIONAL BACKUP / REFERENCE LINKS ({skill.extraResources.length})
-            </div>
-            <div className="space-y-2">
-              {skill.extraResources.map((ex, idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d6ddd7] bg-white px-3 py-2 text-xs"
-                >
-                  <div>
-                    <div className="font-bold text-[#142e32]">{ex.label}</div>
-                    <div className="text-[11px] text-[#567175]">
-                      {ex.provider} • {ex.scope}
-                    </div>
-                  </div>
-                  <a
-                    href={ex.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rpg-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
-                  >
-                    Open ↗
-                  </a>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {/* Personal Checkpoint Bookmark */}
         <div className="rounded-2xl border-2 border-[#c7d2c9] bg-white p-4 space-y-2">
@@ -200,7 +243,7 @@ export default function SkillDetailModal({
               className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-[#142e32]"
             >
               <Bookmark className="h-3.5 w-3.5 text-[#0b6b58]" />
-              MY LECTURE / MODULE CHECKPOINT (AUTO-SAVED)
+              MY LECTURE / PRACTICE CHECKPOINT (AUTO-SAVED)
             </label>
             <span className="font-pixel text-[9px] text-[#0b6b58]">SAVED LOCALLY</span>
           </div>
@@ -209,7 +252,7 @@ export default function SkillDetailModal({
             type="text"
             value={note}
             onChange={(e) => onChangeNote(skill.id, e.target.value)}
-            placeholder="e.g. UDS 3.0 Phase 3 Lecture 14 done • IITM Week 5 finished..."
+            placeholder="e.g. UDS 3.0 Lecture 14 done • CS50P Set 3 solved..."
             className="w-full rounded-xl border-2 border-[#c7d2c9] bg-[#faf7ef] px-3.5 py-2 text-xs font-medium text-[#142e32] focus:border-[#142e32] focus:outline-none"
           />
         </div>

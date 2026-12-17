@@ -10,23 +10,25 @@ export type SkillStatus = 'todo' | 'studying' | 'done';
 
 export interface ExternalResource {
   label: string;
-  provider: string;
+  expertOrOrg: string;
   url: string;
-  scope: string; // e.g. "Complete End-to-End Course"
+  note: string;
 }
 
 export interface RoadmapSkill {
   id: string; // T01..T76 or S01..S70
   campId: number; // 0..9 (10 timeline camps Dec 2026 -> Sep 2029)
   track: SkillTrack;
+  subjectGroup: string; // e.g. "Complete Python" — enforces 1 Lecture Teacher per group!
   title: string;
   whatToMaster: string;
   futureTag: SkillFutureTag;
-  udsMatch: string; // Exact Krish Naik UDS 3.0 module match (or "Outside UDS 3.0 — use Primary Resource")
-  iitmMatch: string; // Exact IITM BS course match
-  executionRule: string; // How to combine UDS 3.0 + IITM + External without repeating
-  primaryResource: ExternalResource;
-  extraResources: ExternalResource[];
+  udsMatch: string;
+  iitmMatch: string;
+  executionRule: string;
+  lectureSource: ExternalResource;   // 1 Single Lecture Teacher (0% -> 100%)
+  revisionResource: ExternalResource; // Best World-Expert Docs / Book / Visual Revision
+  practiceResource: ExternalResource; // Best Hands-On Problem Set / Coding Lab / Practice
 }
 
 export interface CampLevel {
@@ -50,8 +52,9 @@ export interface WholeSubjectGuide {
   futureProofVerdict: string;
   uds3Path: string;
   iitmPath: string;
-  bestExternalComplete: ExternalResource;
-  backupExternal?: ExternalResource;
+  oneLectureTeacher: ExternalResource;
+  bestRevisionDoc: ExternalResource;
+  bestPracticeArena: ExternalResource;
   noConfusionRule: string;
   linkedSkillIds: string[];
 }

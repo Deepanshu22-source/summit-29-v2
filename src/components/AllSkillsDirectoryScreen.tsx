@@ -33,12 +33,17 @@ export default function AllSkillsDirectoryScreen({
       if (terms.length > 0) {
         const hay = [
           sk.id,
+          sk.subjectGroup,
           sk.title,
           sk.whatToMaster,
           sk.udsMatch,
           sk.iitmMatch,
-          sk.primaryResource.label,
-          sk.primaryResource.provider,
+          sk.lectureSource.label,
+          sk.lectureSource.expertOrOrg,
+          sk.revisionResource.label,
+          sk.revisionResource.expertOrOrg,
+          sk.practiceResource.label,
+          sk.practiceResource.expertOrOrg,
           state.skillNotes[sk.id] || '',
         ]
           .join(' ')
@@ -59,7 +64,7 @@ export default function AllSkillsDirectoryScreen({
               ⚡ COMPLETE 2026–2029 SKILL MATRIX (76 TECHNICAL + 70 SOFT SKILLS)
             </div>
             <h1 className="text-xl font-extrabold text-[#142e32]">
-              Search All 146 Future-Proof Skills &amp; Direct Links
+              All 146 Skills • Locked 1 Lecture Teacher + Expert Revision + Practice
             </h1>
           </div>
           <span className="rounded-xl border-2 border-[#142e32] bg-[#ffcf56] px-3 py-1 font-pixel text-xs font-bold">
@@ -74,7 +79,7 @@ export default function AllSkillsDirectoryScreen({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search Python, LangGraph, MCP, UDS 3.0, DBMS, English, negotiation..."
+              placeholder="Search Python, Karpathy, CS50P, LangGraph, MCP, UDS 3.0, English..."
               className="w-full rounded-xl border-2 border-[#142e32] bg-[#faf7ef] py-2 pl-9 pr-3 text-xs font-semibold text-[#142e32]"
             />
           </div>
@@ -150,6 +155,9 @@ export default function AllSkillsDirectoryScreen({
                     <span className="font-pixel text-[9px] text-[#567175]">
                       L{camp.number} • {camp.dates}
                     </span>
+                    <span className="rounded-md border border-[#142e32]/30 bg-[#f4efe2] px-1.5 py-0.5 font-pixel text-[9px] font-bold text-[#142e32]">
+                      📚 {sk.subjectGroup}
+                    </span>
                     <span className="rounded-md border border-[#c7d2c9] px-1.5 py-0.5 font-pixel text-[9px] text-[#0b6b58]">
                       {sk.futureTag}
                     </span>
@@ -182,29 +190,53 @@ export default function AllSkillsDirectoryScreen({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#e5e0d0] pt-2 text-xs">
+              <div className="space-y-1.5 border-t border-[#e5e0d0] pt-2 text-xs">
                 <a
-                  href={sk.primaryResource.url}
+                  href={sk.lectureSource.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => {
                     if (st === 'todo') onQuickToggleDone(sk.id, 'studying');
                   }}
-                  className="inline-flex items-center gap-1 font-extrabold text-[#0b6b58] hover:underline truncate max-w-[75%]"
+                  className="inline-flex items-center gap-1 font-extrabold text-[#0b6b58] hover:underline max-w-full"
                 >
-                  <span className="truncate">{sk.primaryResource.label}</span>
+                  <span className="truncate">
+                    🎥 {sk.lectureSource.expertOrOrg}: {sk.lectureSource.label}
+                  </span>
                   <ExternalLink className="h-3 w-3 shrink-0" />
                 </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playClickSfx();
-                    onOpenSkill(sk);
-                  }}
-                  className="font-pixel text-[9px] text-[#567175] hover:text-[#142e32]"
-                >
-                  OPEN CARD →
-                </button>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                    <a
+                      href={sk.revisionResource.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-md border border-[#d4c4f7] bg-[#f6f1ff] px-2 py-0.5 text-[#5e2ca5] hover:bg-[#ece2ff]"
+                    >
+                      📖 {sk.revisionResource.expertOrOrg} ↗
+                    </a>
+                    <a
+                      href={sk.practiceResource.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-md border border-[#b9dfd0] bg-[#ecf8f1] px-2 py-0.5 text-[#0b6b58] hover:bg-[#dcf2e6]"
+                    >
+                      ⚔️ {sk.practiceResource.expertOrOrg} ↗
+                    </a>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSfx();
+                      onOpenSkill(sk);
+                    }}
+                    className="font-pixel text-[9px] text-[#567175] hover:text-[#142e32]"
+                  >
+                    OPEN CARD →
+                  </button>
+                </div>
               </div>
             </div>
           );
