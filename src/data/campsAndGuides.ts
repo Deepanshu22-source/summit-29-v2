@@ -6,7 +6,7 @@ export const CAMPS: CampLevel[] = [
     number: '01',
     name: 'First Light',
     subtitle: 'Complete Python, Git/CLI & Everyday Spoken English',
-    dates: '18 Dec 2026 – 14 Jan 2027',
+    dates: '24 Dec 2026 – 14 Jan 2027',
     biomeArt: '/art/biome-dawn.jpg',
     darkHeroText: false,
     iitmTermFocus: 'IITM Python (10 Jan 2027 Exam) + BDM Final Revision',

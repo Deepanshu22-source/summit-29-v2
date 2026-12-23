@@ -387,8 +387,8 @@ export const TECHNICAL_SKILLS: RoadmapSkill[] = [
     whatToMaster: 'Financial statements/ratios, operational denominators, authorized real-business primary data collection, and spreadsheet pivot analysis.',
     futureTag: 'Fast-Pass Literacy',
     udsMatch: 'Supports domain KPI understanding in UDS 3.0 EDA projects',
-    iitmMatch: 'IITM BDM Full 12-Week Course & Primary-Data Project (Jan 2027 Term — Pre-Clear Dec 18–26)',
-    executionRule: '100% locked to IITM BDM course & project — finish remaining lectures aggressively before Dec 26; do NOT take external Excel courses.',
+    iitmMatch: 'IITM BDM Full 12-Week Course & Primary-Data Project (Jan 2027 Term — Pre-Clear 24–29 Dec)',
+    executionRule: '100% locked to IITM BDM course & project — finish remaining ~20% lectures + PYQs aggressively in 24–29 Dec; do NOT take external Excel courses.',
     lectureSource: {
       label: 'IITM BS Business Data Management (BDM Official Lectures)',
       expertOrOrg: 'IIT Madras BS Faculty',

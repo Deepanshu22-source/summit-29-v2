@@ -2,7 +2,7 @@ import { CourseSprintPack } from '@/types/roadmap';
 
 export const COURSE_SPRINT_PACKS: CourseSprintPack[] = [
   // =========================================================================
-  // PART A: PRE-25-JAN AGGRESSIVE 1-BY-1 BLITZ QUEUE (18 DEC 2026 -> 25 JAN 2027)
+  // PART A: PRE-25-JAN AGGRESSIVE 1-BY-1 BLITZ QUEUE (24 DEC 2026 -> 25 JAN 2027)
   // =========================================================================
   {
     id: 'SP-01',
@@ -10,10 +10,10 @@ export const COURSE_SPRINT_PACKS: CourseSprintPack[] = [
     tier: 'pre-jan25-blitz',
     shortName: 'Python Jan 10 Exam Lock',
     title: 'BLITZ 01: IITM Python Exam Cold Lock (10 Jan 2027 Anchor)',
-    targetWindow: '18 Dec 2026 – 10 Jan 2027 (Daily Morning Anchor)',
-    dailyHours: '5.5 hrs/day Cold Python (0% AI) + 30m Spoken English',
+    targetWindow: '24 Dec 2026 – 10 Jan 2027 (18-Day Morning Exam Anchor)',
+    dailyHours: '6.5 hrs/day Cold Python (0% AI) + 30m Spoken English',
     whyThisOrder:
-      'Your Python exam is on 10 Jan 2027 and your CGPA is 6.85. Morning hours (5.5h/day) stay locked on cold Python problem-solving while afternoon hours clear BDM (Dec 18–26) and MLF (Dec 27–Jan 8) one-by-one.',
+      'With 18 days until your 10 Jan 2027 Python exam (and 6.85 CGPA), morning hours step up to 6.5h/day of cold 0%-AI Python while afternoons clear BDM (24–29 Dec) and MLF (30 Dec–07 Jan) one-by-one, followed by a 72-hour 100% Python lock on 08–10 Jan.',
     completionTarget:
       'Score S/A on the 10 Jan IITM Python Exam + OPPE completely unaided from a blank file.',
     oneLectureTeacher: {
@@ -37,32 +37,32 @@ export const COURSE_SPRINT_PACKS: CourseSprintPack[] = [
     steps: [
       {
         id: 'SP-01-1',
-        dayWindow: '18 – 21 Dec',
+        dayWindow: '24 – 27 Dec',
         title: 'Syntax, Loops, Collections (Lists/Dicts/Sets) & Mutability Traps Cold',
         deliverable: 'Solve 15 IITM/CS50P collection & string manipulation problems from a blank file (0% AI).',
       },
       {
         id: 'SP-01-2',
-        dayWindow: '22 – 26 Dec',
+        dayWindow: '28 – 31 Dec',
         title: 'Functions, Recursion, CSV/JSON File Parsing & Exception Handling',
         deliverable: 'Write multi-file CSV aggregation & malformed-row parser scripts unaided under a 35-min timer.',
       },
       {
         id: 'SP-01-3',
-        dayWindow: '27 Dec – 01 Jan',
+        dayWindow: '01 – 04 Jan',
         title: 'Object-Oriented Python (Classes, Inheritance, Dataclasses) & Traceback Debugging',
         deliverable: 'Implement class hierarchies & custom methods cold; log every bug in your Mistake Log.',
       },
       {
         id: 'SP-01-4',
-        dayWindow: '02 – 08 Jan',
-        title: '4 Full Timed IITM OPPE + End-Term PYQ Mocks & Day-2/Day-7 Mistake Retests',
+        dayWindow: '05 – 07 Jan',
+        title: '4 Full Timed IITM OPPE + End-Term PYQ Mocks & Mistake Log Retests',
         deliverable: 'Re-solve 100% of previously failed problems cold without looking at old code.',
       },
       {
         id: 'SP-01-5',
-        dayWindow: '09 – 10 Jan',
-        title: '100% Pure Python Exam Lock (Pause All Other Subjects for 48 Hours)',
+        dayWindow: '08 – 10 Jan',
+        title: '72-Hour 100% Pure Python Exam Lock (Pause All Other Subjects for 3 Full Days!)',
         deliverable: 'Execute the 10 Jan 2027 IITM Python Exam calmly and cleanly.',
       },
     ],
@@ -74,10 +74,10 @@ export const COURSE_SPRINT_PACKS: CourseSprintPack[] = [
     tier: 'pre-jan25-blitz',
     shortName: '1. IITM BDM Finish',
     title: 'BLITZ 02: IITM BDM 100% Pre-Clear (1st College Subject Off Your Head)',
-    targetWindow: '18 Dec – 26 Dec 2026 (9-Day Afternoon Solo Slot)',
-    dailyHours: '3 hrs/day Afternoon Slot (Alongside Morning Python Lock)',
+    targetWindow: '24 Dec – 29 Dec 2026 (6-Day Afternoon Solo Slot)',
+    dailyHours: '3 hrs/day Afternoon Slot (Alongside 6.5h Morning Python)',
     whyThisOrder:
-      'You already completed ~80% of BDM. Finishing the remaining 20% + revision in 9 days completely removes 1 of your 4 Jan-term subjects before January even starts!',
+      'You already completed ~80% of BDM. Giving 3 focused afternoon hours for 6 straight days (18h total) clears the remaining 20% + PYQs and removes 1 full Jan-term subject before New Year!',
     completionTarget:
       '100% of BDM lectures & ratio sheets revised + real business dataset target locked for your BDM Project.',
     oneLectureTeacher: {
@@ -101,25 +101,25 @@ export const COURSE_SPRINT_PACKS: CourseSprintPack[] = [
     steps: [
       {
         id: 'SP-02-1',
-        dayWindow: '18 – 20 Dec',
+        dayWindow: '24 – 25 Dec',
         title: 'Finish All Remaining Unwatched IITM BDM Lectures (1.25x–1.5x)',
         deliverable: 'Zero unwatched BDM lecture videos remaining; 1-page formula & KPI denominator sheet written.',
       },
       {
         id: 'SP-02-2',
-        dayWindow: '21 – 22 Dec',
+        dayWindow: '26 – 27 Dec',
         title: 'Financial Statements, Operational Ratios, Pareto & Pivot Table Drills',
         deliverable: 'Reproduce working capital, inventory turnover, and margin breakdowns cleanly in Sheets.',
       },
       {
         id: 'SP-02-3',
-        dayWindow: '23 – 24 Dec',
+        dayWindow: '28 Dec',
         title: 'Solve 2 Full IITM BDM Quiz-1 & Quiz-2 PYQ Papers Timed',
         deliverable: 'Score 80%+ on past BDM papers and note weak calculation traps.',
       },
       {
         id: 'SP-02-4',
-        dayWindow: '25 – 26 Dec',
+        dayWindow: '29 Dec',
         title: 'Lock Real Business Shop/Firm & Data Columns for Your BDM Project',
         deliverable: '1-page BDM Project Charter ready so data collection takes minimal effort once term opens.',
       },
@@ -132,10 +132,10 @@ export const COURSE_SPRINT_PACKS: CourseSprintPack[] = [
     tier: 'pre-jan25-blitz',
     shortName: '2. IITM MLF Blitz',
     title: 'BLITZ 03: IITM Machine Learning Foundations (MLF) Fast-Track',
-    targetWindow: '27 Dec 2026 – 08 Jan 2027 (13-Day Afternoon Solo Slot)',
-    dailyHours: '3.5 hrs/day Afternoon Slot (Pause 9–10 Jan for Python Exam)',
+    targetWindow: '30 Dec 2026 – 07 Jan 2027 (9-Day Afternoon Solo Slot)',
+    dailyHours: '3.5 hrs/day Afternoon Slot (Hard Pause 08–10 Jan for Python Exam)',
     whyThisOrder:
-      'Your Linear Algebra (8/10), Calculus (7/10), and Prob/Stats (8/10) are already strong. That makes MLF your fastest technical win BEFORE 10 Jan without overloading coding memory.',
+      'With BDM cleared on 29 Dec, your 8/10 Linear Algebra, Calculus, and Prob/Stats speed lets you crush MLF Weeks 1–8 (~31.5h) in 9 afternoons before locking 100% onto Python on 08–10 Jan.',
     completionTarget:
       'Clear IITM MLF Weeks 1–8 (~70% of the entire course — Quiz 1 + Quiz 2 syllabus!) before your Python exam.',
     oneLectureTeacher: {
@@ -159,26 +159,26 @@ export const COURSE_SPRINT_PACKS: CourseSprintPack[] = [
     steps: [
       {
         id: 'SP-03-1',
-        dayWindow: '27 – 30 Dec',
+        dayWindow: '30 Dec – 01 Jan',
         title: 'MLF Weeks 1–3: Vectors, Rank, Projections, Least Squares, Eigenvalues & SVD',
         deliverable: 'Complete Weeks 1–3 problem sets by hand + verify shapes in 10 lines of Python.',
       },
       {
         id: 'SP-03-2',
-        dayWindow: '31 Dec – 03 Jan',
+        dayWindow: '02 – 04 Jan',
         title: 'MLF Weeks 4–6: Multivariable Calculus, Gradients, Jacobians, Hessians & Convexity',
         deliverable: 'Derive linear/logistic loss gradients by hand and trace gradient descent step sizes.',
       },
       {
         id: 'SP-03-3',
-        dayWindow: '04 – 06 Jan',
+        dayWindow: '05 – 06 Jan',
         title: 'MLF Weeks 7–8: Conditional Probability, Bayes, Distributions & Maximum Likelihood (MLE)',
         deliverable: 'Solve MLE & Bayesian posterior derivations from IITM MLF practice sheets.',
       },
       {
         id: 'SP-03-4',
-        dayWindow: '07 – 08 Jan',
-        title: 'Solve 2 Timed IITM MLF Quiz-1 & Quiz-2 PYQ Papers (Then Lock 100% Python for Jan 9–10!)',
+        dayWindow: '07 Jan',
+        title: 'Solve 2 Timed IITM MLF Quiz-1 & Quiz-2 PYQ Papers (Then Lock 100% Python for Jan 8–10!)',
         deliverable: 'Quiz 1 + Quiz 2 MLF syllabus banked in your notebook before the term starts.',
       },
     ],

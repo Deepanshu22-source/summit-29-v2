@@ -199,8 +199,8 @@ export default function TodayScheduleScreen({
       ? [
           {
             id: makeId(),
-            timeSlot: '06:30 – 12:00',
-            hours: 5.5,
+            timeSlot: '06:30 – 13:00',
+            hours: 6.5,
             mode: 'cold-practice',
             title: `Cold Python Exam Prep (0% AI) — ${nextPythonSkill.title}`,
             linkedSkillId: nextPythonSkill.id,
@@ -208,7 +208,7 @@ export default function TodayScheduleScreen({
           },
           {
             id: makeId(),
-            timeSlot: '14:00 – 17:00',
+            timeSlot: '14:30 – 17:30',
             hours: 3,
             mode: 'lecture',
             title: `${activeSprint.shortName}: ${nextStep.title}`,
@@ -218,7 +218,7 @@ export default function TodayScheduleScreen({
           },
           {
             id: makeId(),
-            timeSlot: '18:00 – 18:30',
+            timeSlot: '18:30 – 19:00',
             hours: 0.5,
             mode: 'english',
             title: '30m Spoken English — Explain 1 Solved Problem Aloud',
@@ -227,7 +227,7 @@ export default function TodayScheduleScreen({
           },
           {
             id: makeId(),
-            timeSlot: '20:00 – 21:30',
+            timeSlot: '20:30 – 22:00',
             hours: 1.5,
             mode: 'revision',
             title: `Revision: ${activeSprint.bestRevisionDoc.label}`,
